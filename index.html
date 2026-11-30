@@ -292,14 +292,14 @@
     </div>
   </div>
 
-  <!-- Gráfico Evolutivo: Estoque, Produção & Meta -->
+  <!-- Gráfico Evolutivo: Execução, Produção & Meta -->
   <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow mb-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
         <div>
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO & META</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Acompanhamento acumulado de execuções, volume diário e curva de meta linear</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Acompanhamento acumulado de execuções concluídas, volume diário e curva de meta linear</p>
         </div>
       </div>
     </div>
@@ -1050,9 +1050,10 @@
       });
 
       // -----------------------------------------------------------------------
-      // 4. GRÁFICO EVOLUTIVO DIARIZADO
+      // 4. GRÁFICO EVOLUTIVO DIARIZADO (SEPARANDO CONCLUÍDAS DE PROGRAMADAS)
       // -----------------------------------------------------------------------
-      const execDiaMap = {};
+      const concluidaDiaMap = {};
+      const progDiaMap = {};
       const cancelDiaMap = {};
       const allDatesSet = new Set();
 
@@ -1067,8 +1068,10 @@
           allDatesSet.add(de);
           if (st.includes("cancelad")) {
             cancelDiaMap[de] = (cancelDiaMap[de] || 0) + 1;
-          } else if (st.includes("conclu") || st.includes("programad") || st.includes("andamento")) {
-            execDiaMap[de] = (execDiaMap[de] || 0) + 1;
+          } else if (st.includes("conclu")) {
+            concluidaDiaMap[de] = (concluidaDiaMap[de] || 0) + 1;
+          } else if (st.includes("programad") || st.includes("andamento")) {
+            progDiaMap[de] = (progDiaMap[de] || 0) + 1;
           }
         }
       });
@@ -1079,11 +1082,13 @@
         return new Date(ya, ma - 1, da) - new Date(yb, mb - 1, db);
       });
 
-      const execDiaVals = allDates.map(d => execDiaMap[d] || 0);
+      const concluidaDiaVals = allDates.map(d => concluidaDiaMap[d] || 0);
+      const progDiaVals = allDates.map(d => progDiaMap[d] || 0);
       const cancelDiaVals = allDates.map(d => cancelDiaMap[d] || 0);
 
+      // Soma APENAS o que está efetivamente Concluído
       let acc = 0;
-      const realizadoAcumulado = execDiaVals.map(v => {
+      const realizadoAcumulado = concluidaDiaVals.map(v => {
         acc += v;
         return acc;
       });
@@ -1124,13 +1129,23 @@
           },
           {
             type: "bar",
-            label: "Executadas / Prog. no Dia",
-            data: execDiaVals,
+            label: "Executadas no Dia",
+            data: concluidaDiaVals,
             backgroundColor: "#10b981",
             borderRadius: 4,
             barPercentage: 0.55,
             yAxisID: "y1",
             order: 3
+          },
+          {
+            type: "bar",
+            label: "Programadas / Andamento",
+            data: progDiaVals,
+            backgroundColor: "#06b6d4",
+            borderRadius: 4,
+            barPercentage: 0.55,
+            yAxisID: "y1",
+            order: 4
           },
           {
             type: "bar",
@@ -1140,7 +1155,7 @@
             borderRadius: 4,
             barPercentage: 0.55,
             yAxisID: "y1",
-            order: 4
+            order: 5
           }
         ]
       }, {
