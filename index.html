@@ -316,7 +316,7 @@
           <i data-lucide="table-properties" class="w-4 h-4 text-indigo-600"></i>
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">BASE DETALHADA DE PROJETOS ESPECIAIS (GOOGLE SHEETS)</h2>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Sincronizado com a planilha Google • Clique em <strong>Ação</strong> para visualizar detalhes completos ou editar na base</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Clique no título de qualquer coluna para ordenar • Clique em <strong>Ação</strong> para visualizar ou editar</p>
       </div>
       <span id="table-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
         Exibindo 0 registros
@@ -325,15 +325,50 @@
 
     <div class="overflow-x-auto max-h-[600px]">
       <table class="w-full text-left border-collapse">
-        <thead class="bg-slate-800 text-white sticky top-0 z-10">
+        <thead class="bg-slate-800 text-white sticky top-0 z-10 select-none">
           <tr>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">PROJETO / CRIAÇÃO</th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">REGIONAL</th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">SITE / O.S. / SGM</th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">DATA EXECUÇÃO</th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">STATUS EXECUÇÃO</th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">SUPRIMENTOS (SC/PC)</th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider">REPROG. / ESCALONAMENTO</th>
+            <th onclick="sortByColumn('projeto')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>PROJETO / CRIAÇÃO</span>
+                <span id="sort-icon-projeto" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
+            <th onclick="sortByColumn('regional')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>REGIONAL</span>
+                <span id="sort-icon-regional" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
+            <th onclick="sortByColumn('site')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>SITE / O.S. / SGM</span>
+                <span id="sort-icon-site" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
+            <th onclick="sortByColumn('dataExecucao')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>DATA EXECUÇÃO</span>
+                <span id="sort-icon-dataExecucao" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
+            <th onclick="sortByColumn('status')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>STATUS EXECUÇÃO</span>
+                <span id="sort-icon-status" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
+            <th onclick="sortByColumn('suprimentos')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>SUPRIMENTOS (SC/PC)</span>
+                <span id="sort-icon-suprimentos" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
+            <th onclick="sortByColumn('reprogramacao')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1.5">
+                <span>REPROG. / ESCALONAMENTO</span>
+                <span id="sort-icon-reprogramacao" class="text-slate-400 text-[10px]">⇅</span>
+              </div>
+            </th>
             <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-center no-print">AÇÃO</th>
           </tr>
         </thead>
@@ -505,6 +540,12 @@
     let currentEditingItem = null;
     let charts = {};
 
+    // Estado da ordenação da tabela
+    let sortState = {
+      column: null,
+      direction: 'asc' // 'asc' ou 'desc'
+    };
+
     // =========================================================================
     // CARREGAMENTO E PARSE DO CSV
     // =========================================================================
@@ -632,6 +673,11 @@
         return true;
       });
 
+      // Mantém a ordenação escolhida pelo usuário se houver alguma ativa
+      if (sortState.column) {
+        applySort();
+      }
+
       updateKPIs();
       updateCharts();
       renderTable();
@@ -644,6 +690,104 @@
       document.getElementById("filter-escalonamento").value = "";
       document.getElementById("filter-search").value = "";
       applyFilters();
+    }
+
+    // =========================================================================
+    // ORDENAÇÃO DAS COLUNAS DA TABELA
+    // =========================================================================
+    function parseBrazilianDate(dateStr) {
+      if (!dateStr) return null;
+      const [datePart, timePart] = dateStr.trim().split(" ");
+      if (!datePart || !datePart.includes("/")) return null;
+      const parts = datePart.split("/").map(Number);
+      if (parts.length < 3) return null;
+      const [day, month, year] = parts;
+      let hours = 0, minutes = 0;
+      if (timePart && timePart.includes(":")) {
+        const tParts = timePart.split(":").map(Number);
+        hours = tParts[0] || 0;
+        minutes = tParts[1] || 0;
+      }
+      const d = new Date(year, month - 1, day, hours, minutes);
+      return isNaN(d.getTime()) ? null : d.getTime();
+    }
+
+    function sortByColumn(col) {
+      if (sortState.column === col) {
+        sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortState.column = col;
+        sortState.direction = 'asc';
+      }
+      updateSortIcons();
+      applySort();
+      renderTable();
+    }
+
+    function updateSortIcons() {
+      const cols = ['projeto', 'regional', 'site', 'dataExecucao', 'status', 'suprimentos', 'reprogramacao'];
+      cols.forEach(c => {
+        const el = document.getElementById(`sort-icon-${c}`);
+        if (!el) return;
+        if (sortState.column === c) {
+          el.innerText = sortState.direction === 'asc' ? '▲' : '▼';
+          el.className = "text-sky-400 text-[10px]";
+        } else {
+          el.innerText = '⇅';
+          el.className = "text-slate-400 text-[10px]";
+        }
+      });
+    }
+
+    function applySort() {
+      const { column, direction } = sortState;
+      const mult = direction === 'asc' ? 1 : -1;
+
+      filteredData.sort((a, b) => {
+        if (column === 'dataExecucao') {
+          const tsA = parseBrazilianDate(a["Data Execução"]);
+          const tsB = parseBrazilianDate(b["Data Execução"]);
+          if (tsA === null && tsB === null) return 0;
+          if (tsA === null) return 1; // Sem data sempre vai para o final
+          if (tsB === null) return -1;
+          return (tsA - tsB) * mult;
+        }
+
+        if (column === 'reprogramacao') {
+          const repA = parseInt(a["Reprogramação"]) || 0;
+          const repB = parseInt(b["Reprogramação"]) || 0;
+          if (repA !== repB) return (repA - repB) * mult;
+          return getEscalonamentoLabel(a).localeCompare(getEscalonamentoLabel(b), 'pt-BR') * mult;
+        }
+
+        let valA = "";
+        let valB = "";
+
+        switch (column) {
+          case 'projeto':
+            valA = `${a["Projeto"] || ""} ${a["Data Criação"] || ""}`;
+            valB = `${b["Projeto"] || ""} ${b["Data Criação"] || ""}`;
+            break;
+          case 'regional':
+            valA = a["Regional"] || "";
+            valB = b["Regional"] || "";
+            break;
+          case 'site':
+            valA = `${a["Site"] || ""} ${a["Número OS"] || ""}`;
+            valB = `${b["Site"] || ""} ${b["Número OS"] || ""}`;
+            break;
+          case 'status':
+            valA = `${a["Status Execução"] || ""} ${a["Denominação Estado OS"] || ""}`;
+            valB = `${b["Status Execução"] || ""} ${b["Denominação Estado OS"] || ""}`;
+            break;
+          case 'suprimentos':
+            valA = `${a["SC"] || ""} ${a["PC"] || ""}`;
+            valB = `${b["SC"] || ""} ${b["PC"] || ""}`;
+            break;
+        }
+
+        return valA.localeCompare(valB, 'pt-BR', { numeric: true, sensitivity: 'base' }) * mult;
+      });
     }
 
     // =========================================================================
@@ -845,7 +989,7 @@
       });
 
       // -----------------------------------------------------------------------
-      // 3. REPROGRAMAÇÕES POR ÁREA (NO LUGAR DE VOLUME POR PROJETO)
+      // 3. REPROGRAMAÇÕES POR ÁREA
       // -----------------------------------------------------------------------
       const reprogAreaMap = {};
       let totalReprogCount = 0;
@@ -906,7 +1050,7 @@
       });
 
       // -----------------------------------------------------------------------
-      // 4. GRÁFICO EVOLUTIVO DIARIZADO (IGUAL IMAGEM 1)
+      // 4. GRÁFICO EVOLUTIVO DIARIZADO
       // -----------------------------------------------------------------------
       const execDiaMap = {};
       const cancelDiaMap = {};
@@ -938,7 +1082,6 @@
       const execDiaVals = allDates.map(d => execDiaMap[d] || 0);
       const cancelDiaVals = allDates.map(d => cancelDiaMap[d] || 0);
 
-      // Cálculo da Curva Realizada Acumulada e Meta Linear Acumulada
       let acc = 0;
       const realizadoAcumulado = execDiaVals.map(v => {
         acc += v;
