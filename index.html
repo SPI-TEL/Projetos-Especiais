@@ -32,6 +32,9 @@
   <!-- Chart.js e Plugin DataLabels -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <!-- ExcelJS e FileSaver para Exportação XLSX com Abas, Estilos e Gráficos -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -106,8 +109,8 @@
           <i data-lucide="printer" class="w-4 h-4"></i> Relatório / PDF
         </button>
 
-        <button onclick="exportFilteredCSV()" class="flex items-center gap-2 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Base
+        <button onclick="exportDashboardExcel()" id="btn-export" class="flex items-center gap-2 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Excel
         </button>
       </div>
     </div>
@@ -601,27 +604,401 @@
     }
 
     // =========================================================================
-    // EXPORTAR BASE FILTRADA (CSV COMPATÍVEL COM EXCEL)
+    // EXPORTAR EXCEL EXECUTIVO (.XLSX) COM ABA DASHBOARD + GRÁFICOS + ABA ANALÍTICA
     // =========================================================================
-    function exportFilteredCSV() {
+    async function exportDashboardExcel() {
       if (!filteredData || filteredData.length === 0) {
         alert("Não há dados filtrados para exportar.");
         return;
       }
 
-      const exportRows = filteredData.map(({ _id, ...rest }) => rest);
-      const csv = Papa.unparse(exportRows, { delimiter: ";" });
-      
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const today = new Date().toISOString().slice(0, 10);
-      
-      link.setAttribute("href", url);
-      link.setAttribute("download", `Projetos_Especiais_${today}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const btnExport = document.getElementById("btn-export");
+      const originalHTML = btnExport.innerHTML;
+      btnExport.disabled = true;
+      btnExport.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Gerando Excel...`;
+      lucide.createIcons();
+
+      try {
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = "Portal Projetos Especiais • TEL SPI";
+        workbook.created = new Date();
+
+        // ---------------------------------------------------------------------
+        // ABA 1: DASHBOARD (PAINEL EXECUTIVO + GRÁFICOS + TABELAS RESUMO)
+        // ---------------------------------------------------------------------
+        const wsDash = workbook.addWorksheet("Dashboard", {
+          views: [{ showGridLines: true }]
+        });
+
+        // Largura das colunas do Dashboard (A até P)
+        wsDash.columns = [
+          { width: 3 },  // A (margem)
+          { width: 22 }, // B
+          { width: 15 }, // C
+          { width: 15 }, // D
+          { width: 15 }, // E
+          { width: 15 }, // F
+          { width: 16 }, // G
+          { width: 3 },  // H (espaçador)
+          { width: 22 }, // I
+          { width: 15 }, // J
+          { width: 15 }, // K
+          { width: 15 }, // L
+          { width: 15 }, // M
+          { width: 16 }, // N
+          { width: 3 }   // O (margem)
+        ];
+
+        // --- CABEÇALHO INSTITUCIONAL (LINHAS 2 A 4) ---
+        wsDash.mergeCells("B2:N2");
+        const titleCell = wsDash.getCell("B2");
+        titleCell.value = "CONTROLE DE PROJETOS ESPECIAIS • GESTÃO & EXECUÇÃO — TEL SPI";
+        titleCell.font = { name: "Calibri", size: 15, bold: true, color: { argb: "FFFFFFFF" } };
+        titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B1324" } };
+        titleCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        wsDash.getRow(2).height = 28;
+
+        wsDash.mergeCells("B3:N3");
+        const subCell = wsDash.getCell("B3");
+        const fProj = document.getElementById("filter-projeto").value || "Todos os Projetos";
+        const fStat = document.getElementById("filter-status").value || "Todos os Status";
+        const fReg  = document.getElementById("filter-regional").value || "Todas as Regionais";
+        const dataEmissao = new Date().toLocaleString("pt-BR");
+        subCell.value = `Emissão: ${dataEmissao}   |   Filtros Ativos -> Projeto: ${fProj}  •  Status: ${fStat}  •  Regional: ${fReg}`;
+        subCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE2E8F0" } };
+        subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
+        subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        wsDash.getRow(3).height = 20;
+
+        // --- CARDS DE KPIs (LINHAS 5 E 6) ---
+        const total = filteredData.length;
+        const reprog = document.getElementById("kpi-reprog").innerText;
+        const andamento = document.getElementById("kpi-andamento").innerText;
+        const concluidas = document.getElementById("kpi-concluidas").innerText;
+        const aprovacao = document.getElementById("kpi-aprovacao").innerText;
+        const fatB = document.getElementById("kpi-valor").innerText;
+
+        const kpiCards = [
+          { colStart: "B", colEnd: "C", label: "TOTAL DEMANDAS", val: total, bg: "FFF8FAFC", border: "FFCBD5E1", txtColor: "FF0F172A" },
+          { colStart: "D", colEnd: "E", label: "REPROGRAMADAS", val: `${reprog} (${document.getElementById("kpi-reprog-pct").innerText})`, bg: "FFFFF1F2", border: "FFFDA4AF", txtColor: "FFE11D48" },
+          { colStart: "F", colEnd: "G", label: "EM ANDAMENTO / PROG.", val: `${andamento} (${document.getElementById("kpi-andamento-pct").innerText})`, bg: "FFFFFBEB", border: "FFFCD34D", txtColor: "FFD97706" },
+          { colStart: "I", colEnd: "J", label: "CONCLUÍDAS", val: `${concluidas} (${document.getElementById("kpi-concluidas-pct").innerText})`, bg: "FFECFDF5", border: "FF6EE7B7", txtColor: "FF059669" },
+          { colStart: "K", colEnd: "L", label: "APROVAÇÃO / ANÁLISE", val: aprovacao, bg: "FFEFF6FF", border: "FF93C5FD", txtColor: "FF2563EB" },
+          { colStart: "M", colEnd: "N", label: "TOTAL FAT-B", val: fatB, bg: "FFEEF2FF", border: "FFA5B4FC", txtColor: "FF4F46E5" }
+        ];
+
+        wsDash.getRow(5).height = 18;
+        wsDash.getRow(6).height = 26;
+
+        kpiCards.forEach(card => {
+          wsDash.mergeCells(`${card.colStart}5:${card.colEnd}5`);
+          wsDash.mergeCells(`${card.colStart}6:${card.colEnd}6`);
+
+          const lbl = wsDash.getCell(`${card.colStart}5`);
+          lbl.value = card.label;
+          lbl.font = { name: "Calibri", size: 9, bold: true, color: { argb: "FF475569" } };
+          lbl.alignment = { horizontal: "center", vertical: "middle" };
+
+          const val = wsDash.getCell(`${card.colStart}6`);
+          val.value = card.val;
+          val.font = { name: "Calibri", size: 13, bold: true, color: { argb: card.txtColor } };
+          val.alignment = { horizontal: "center", vertical: "middle" };
+
+          [card.colStart, card.colEnd].forEach(c => {
+            wsDash.getCell(`${c}5`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: card.bg } };
+            wsDash.getCell(`${c}6`).fill = { type: "pattern", pattern: "solid", fgColor: { argb: card.bg } };
+            wsDash.getCell(`${c}5`).border = {
+              top: { style: "thin", color: { argb: card.border } },
+              left: c === card.colStart ? { style: "thin", color: { argb: card.border } } : undefined,
+              right: c === card.colEnd ? { style: "thin", color: { argb: card.border } } : undefined
+            };
+            wsDash.getCell(`${c}6`).border = {
+              bottom: { style: "medium", color: { argb: card.border } },
+              left: c === card.colStart ? { style: "thin", color: { argb: card.border } } : undefined,
+              right: c === card.colEnd ? { style: "thin", color: { argb: card.border } } : undefined
+            };
+          });
+        });
+
+        // --- INSERÇÃO DOS GRÁFICOS DO PAINEL COMO IMAGENS (LINHAS 8 A 37) ---
+        // Helper para capturar canvas com fundo branco sólido
+        function getCanvasBase64WithWhiteBg(canvasId) {
+          const srcCanvas = document.getElementById(canvasId);
+          const tempCanvas = document.createElement("canvas");
+          tempCanvas.width = srcCanvas.width;
+          tempCanvas.height = srcCanvas.height;
+          const ctx = tempCanvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+          ctx.drawImage(srcCanvas, 0, 0);
+          return tempCanvas.toDataURL("image/png");
+        }
+
+        // Títulos das seções de gráficos
+        wsDash.mergeCells("B8:G8");
+        wsDash.getCell("B8").value = "DEMANDAS POR REGIONAL (EXECUTADAS X PENDENTES)";
+        styleSectionHeader(wsDash.getCell("B8"));
+
+        wsDash.mergeCells("I8:N8");
+        wsDash.getCell("I8").value = "STATUS DE EXECUÇÃO (%)";
+        styleSectionHeader(wsDash.getCell("I8"));
+        wsDash.getRow(8).height = 22;
+
+        // Imagem Gráfico 1 (Regional) -> B9:G21
+        const imgRegId = workbook.addImage({
+          base64: getCanvasBase64WithWhiteBg("chartRegional"),
+          extension: "png"
+        });
+        wsDash.addImage(imgRegId, {
+          tl: { col: 1, row: 8 },
+          br: { col: 7, row: 21 }
+        });
+
+        // Imagem Gráfico 2 (Status) -> I9:N21
+        const imgStatId = workbook.addImage({
+          base64: getCanvasBase64WithWhiteBg("chartStatus"),
+          extension: "png"
+        });
+        wsDash.addImage(imgStatId, {
+          tl: { col: 8, row: 8 },
+          br: { col: 14, row: 21 }
+        });
+
+        // Linha 23: Títulos Gráfico 3 e Gráfico 4
+        wsDash.mergeCells("B23:G23");
+        wsDash.getCell("B23").value = "REPROGRAMAÇÕES POR ÁREA";
+        styleSectionHeader(wsDash.getCell("B23"));
+
+        wsDash.mergeCells("I23:N23");
+        wsDash.getCell("I23").value = "EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO & META";
+        styleSectionHeader(wsDash.getCell("I23"));
+        wsDash.getRow(23).height = 22;
+
+        // Imagem Gráfico 3 (Reprogramações por Área) -> B24:G36
+        const imgRepId = workbook.addImage({
+          base64: getCanvasBase64WithWhiteBg("chartReprogArea"),
+          extension: "png"
+        });
+        wsDash.addImage(imgRepId, {
+          tl: { col: 1, row: 23 },
+          br: { col: 7, row: 36 }
+        });
+
+        // Imagem Gráfico 4 (Evolutivo) -> I24:N36
+        const imgTimeId = workbook.addImage({
+          base64: getCanvasBase64WithWhiteBg("chartTimeline"),
+          extension: "png"
+        });
+        wsDash.addImage(imgTimeId, {
+          tl: { col: 8, row: 23 },
+          br: { col: 14, row: 36 }
+        });
+
+        // --- TABELAS CONSOLIDADAS ABAIXO DOS GRÁFICOS (A PARTIR DA LINHA 38) ---
+        // Tabela Esquerda (B38:G...): Consolidado por Regional
+        wsDash.mergeCells("B38:G38");
+        wsDash.getCell("B38").value = "RESUMO OPERACIONAL POR REGIONAL";
+        styleSectionHeader(wsDash.getCell("B38"));
+        wsDash.getRow(38).height = 22;
+
+        const regHeaders = ["Regional", "Total OS", "Executadas", "Pendentes", "% Exec.", "FAT-B"];
+        const rHeadRow = wsDash.getRow(39);
+        rHeadRow.height = 20;
+        regHeaders.forEach((h, i) => {
+          const cell = rHeadRow.getCell(i + 2); // Col B = 2
+          cell.value = h;
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
+          cell.alignment = { horizontal: i === 0 ? "left" : "center", vertical: "middle" };
+        });
+
+        const regSummary = {};
+        filteredData.forEach(r => {
+          const reg = r["Regional"] || "N/I";
+          if (!regSummary[reg]) regSummary[reg] = { total: 0, exec: 0, pend: 0, fat: 0 };
+          regSummary[reg].total += 1;
+          const st = (r["Status Execução"] || "").toLowerCase();
+          if (st.includes("conclu")) regSummary[reg].exec += 1;
+          else if (!st.includes("cancelad")) regSummary[reg].pend += 1;
+          regSummary[reg].fat += parseCurrency(r["Valor Materiais Externos"]);
+        });
+
+        Object.entries(regSummary)
+          .sort((a, b) => b[1].total - a[1].total)
+          .forEach(([reg, info], idx) => {
+            const row = wsDash.getRow(40 + idx);
+            row.height = 19;
+            const pctExec = info.total > 0 ? info.exec / info.total : 0;
+            const vals = [reg, info.total, info.exec, info.pend, pctExec, info.fat];
+            vals.forEach((v, cIdx) => {
+              const cell = row.getCell(cIdx + 2);
+              cell.value = v;
+              cell.font = { name: "Calibri", size: 10, bold: cIdx === 0 };
+              cell.alignment = { horizontal: cIdx === 0 ? "left" : "center", vertical: "middle" };
+              if (cIdx === 4) cell.numFmt = "0.0%";
+              if (cIdx === 5) cell.numFmt = '"R$ "#,##0.00';
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: idx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC" } };
+              cell.border = { bottom: { style: "thin", color: { argb: "FFE2E8F0" } } };
+            });
+          });
+
+        // Tabela Direita (I38:N...): Consolidado por Projeto Especial
+        wsDash.mergeCells("I38:N38");
+        wsDash.getCell("I38").value = "RESUMO POR PROJETO ESPECIAL";
+        styleSectionHeader(wsDash.getCell("I38"));
+
+        const projHeaders = ["Projeto Especial", "Total OS", "Concluídas", "Reprog.", "% Exec.", "FAT-B"];
+        projHeaders.forEach((h, i) => {
+          const cell = rHeadRow.getCell(i + 9); // Col I = 9
+          cell.value = h;
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
+          cell.alignment = { horizontal: i === 0 ? "left" : "center", vertical: "middle" };
+        });
+
+        const projSummary = {};
+        filteredData.forEach(r => {
+          const p = r["Projeto"] || "Outros";
+          if (!projSummary[p]) projSummary[p] = { total: 0, exec: 0, rep: 0, fat: 0 };
+          projSummary[p].total += 1;
+          const st = (r["Status Execução"] || "").toLowerCase();
+          if (st.includes("conclu")) projSummary[p].exec += 1;
+          if ((parseInt(r["Reprogramação"]) || 0) > 0) projSummary[p].rep += 1;
+          projSummary[p].fat += parseCurrency(r["Valor Materiais Externos"]);
+        });
+
+        Object.entries(projSummary)
+          .sort((a, b) => b[1].total - a[1].total)
+          .forEach(([proj, info], idx) => {
+            const row = wsDash.getRow(40 + idx);
+            const pctExec = info.total > 0 ? info.exec / info.total : 0;
+            const vals = [proj, info.total, info.exec, info.rep, pctExec, info.fat];
+            vals.forEach((v, cIdx) => {
+              const cell = row.getCell(cIdx + 9);
+              cell.value = v;
+              cell.font = { name: "Calibri", size: 10, bold: cIdx === 0 };
+              cell.alignment = { horizontal: cIdx === 0 ? "left" : "center", vertical: "middle" };
+              if (cIdx === 4) cell.numFmt = "0.0%";
+              if (cIdx === 5) cell.numFmt = '"R$ "#,##0.00';
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: idx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC" } };
+              cell.border = { bottom: { style: "thin", color: { argb: "FFE2E8F0" } } };
+            });
+          });
+
+        // ---------------------------------------------------------------------
+        // ABA 2: BASE ANALÍTICA (TABELA COMPLETA FORMATADA SEM ########)
+        // ---------------------------------------------------------------------
+        const wsBase = workbook.addWorksheet("Base Analitica", {
+          views: [{ state: "frozen", ySplit: 1 }]
+        });
+
+        const sampleRow = filteredData[0];
+        const colKeys = Object.keys(sampleRow).filter(k => k !== "_id");
+
+        wsBase.columns = colKeys.map(key => {
+          let w = Math.max(key.length + 5, 16);
+          if (key.toLowerCase().includes("data")) w = 20;
+          if (key.toLowerCase().includes("descrição") || key.toLowerCase().includes("observação")) w = 36;
+          if (key.toLowerCase().includes("valor")) w = 18;
+          if (key.toLowerCase().includes("projeto")) w = 24;
+          return { header: key, key: key, width: w };
+        });
+
+        // Estilo do cabeçalho da Base Analítica
+        const baseHeader = wsBase.getRow(1);
+        baseHeader.height = 24;
+        baseHeader.eachCell(cell => {
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B1324" } };
+          cell.alignment = { vertical: "middle", horizontal: "center" };
+          cell.border = {
+            bottom: { style: "medium", color: { argb: "FF0EA5E9" } }
+          };
+        });
+
+        wsBase.autoFilter = {
+          from: { row: 1, column: 1 },
+          to: { row: 1, column: colKeys.length }
+        };
+
+        // Adiciona linhas com formatação limpa
+        filteredData.forEach((item, rIdx) => {
+          const rowObj = {};
+          colKeys.forEach(k => {
+            if (k === "Valor Materiais Externos") {
+              rowObj[k] = parseCurrency(item[k]);
+            } else if (k === "Reprogramação") {
+              rowObj[k] = parseInt(item[k]) || 0;
+            } else {
+              rowObj[k] = item[k] || "";
+            }
+          });
+
+          const addedRow = wsBase.addRow(rowObj);
+          addedRow.height = 20;
+
+          addedRow.eachCell((cell, colNumber) => {
+            const colName = colKeys[colNumber - 1];
+            cell.font = { name: "Calibri", size: 10, color: { argb: "FF1E293B" } };
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: rIdx % 2 === 0 ? "FFFFFFFF" : "FFF8FAFC" }
+            };
+            cell.border = {
+              bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+              right: { style: "thin", color: { argb: "FFF1F5F9" } }
+            };
+
+            if (colName === "Valor Materiais Externos") {
+              cell.numFmt = '"R$ "#,##0.00';
+              cell.alignment = { horizontal: "right", vertical: "middle" };
+            } else if (colName === "Reprogramação" || colName.includes("Data") || colName === "Regional") {
+              cell.alignment = { horizontal: "center", vertical: "middle" };
+            } else {
+              cell.alignment = { horizontal: "left", vertical: "middle" };
+            }
+
+            // Destaque visual na coluna Status Execução
+            if (colName === "Status Execução") {
+              const st = (cell.value || "").toString().toLowerCase();
+              cell.alignment = { horizontal: "center", vertical: "middle" };
+              if (st.includes("conclu")) {
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD1FAE5" } };
+                cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF065F46" } };
+              } else if (st.includes("andamento") || st.includes("programad")) {
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+                cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF92400E" } };
+              } else if (st.includes("cancelad")) {
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFE4E6" } };
+                cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF9F1239" } };
+              }
+            }
+          });
+        });
+
+        // Gera e baixa o arquivo .xlsx
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        const today = new Date().toISOString().slice(0, 10);
+        saveAs(blob, `Relatorio_Projetos_Especiais_${today}.xlsx`);
+
+      } catch (error) {
+        console.error("Erro ao exportar Excel:", error);
+        alert("Ocorreu um erro ao gerar o arquivo Excel: " + error.message);
+      } finally {
+        btnExport.disabled = false;
+        btnExport.innerHTML = originalHTML;
+        lucide.createIcons();
+      }
+    }
+
+    function styleSectionHeader(cell) {
+      cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0C2D48" } };
+      cell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
     }
 
     // =========================================================================
