@@ -183,14 +183,14 @@
       <p class="text-[11px] text-slate-400 mt-2">Aguardando liberação / SC / PC</p>
     </div>
 
-    <!-- FAT-B -->
+    <!-- FAT-B (Oculto por padrão) -->
     <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow">
       <div class="flex justify-between items-start">
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">FAT-B</span>
         <i data-lucide="dollar-sign" class="w-4 h-4 text-indigo-500"></i>
       </div>
       <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-valor" class="text-lg xl:text-xl font-extrabold text-indigo-600 tracking-tight">R$ 0,00</span>
+        <span id="kpi-valor" class="text-lg xl:text-xl font-extrabold text-indigo-600 tracking-tight">R$ ••••••</span>
       </div>
       <p class="text-[11px] text-slate-400 mt-2">Valor total FAT-B filtrado</p>
     </div>
@@ -246,7 +246,11 @@
         </div>
       </div>
 
-      <div>
+      <div class="flex flex-col gap-1.5">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-valores" onchange="toggleValuesVisibility()" class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+          <span class="text-[11px] font-bold text-slate-600">Visualizar Valores</span>
+        </label>
         <button onclick="resetFilters()" class="w-full flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-lg border border-slate-200 transition cursor-pointer">
           <i data-lucide="filter-x" class="w-3.5 h-3.5"></i> Limpar
         </button>
@@ -268,23 +272,23 @@
           Até hoje: <strong class="text-slate-900">0</strong> executadas de <strong class="text-slate-900">0</strong> previstas
         </div>
       </div>
-      <div class="h-80 lg:h-[360px] relative">
+      <div class="flex-1 min-h-[340px] relative">
         <canvas id="chartTimeline"></canvas>
       </div>
     </div>
 
-    <!-- Painel Progresso por Regional / CN (1/3 - Estilo Barras Roxas) -->
+    <!-- Painel Progresso por Regional / CN (Sem barra de rolagem, exibe todos os DDDs) -->
     <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-3.5">
         <div>
           <h2 class="text-sm font-extrabold text-slate-800">Progresso por Regional / CN</h2>
           <p class="text-[11px] text-slate-400 mt-0.5">Avanço de execução e acompanhamento de prazos</p>
         </div>
         <span id="cn-total-badge" class="text-[10px] font-bold bg-purple-50 text-purple-700 px-2 py-0.5 rounded border border-purple-200">
-          0 áreas
+          0 regionais
         </span>
       </div>
-      <div id="cn-progress-list" class="space-y-4 overflow-y-auto max-h-[360px] pr-1 flex-1">
+      <div id="cn-progress-list" class="space-y-3 flex-1 flex flex-col justify-between">
         <!-- Preenchido dinamicamente via JS -->
       </div>
     </div>
@@ -434,7 +438,7 @@
           </div>
           <div>
             <span class="block text-[10px] font-bold uppercase text-slate-400">FAT-B</span>
-            <span id="m-valor" class="text-xs font-bold text-indigo-600 mt-0.5 block">R$ 0,00</span>
+            <span id="m-valor" class="text-xs font-bold text-indigo-600 mt-0.5 block">R$ ••••••</span>
           </div>
           <div class="col-span-2 sm:col-span-4 pt-2 border-t border-slate-200/60">
             <span class="block text-[10px] font-bold uppercase text-slate-400">DESCRIÇÃO DA O.S.</span>
@@ -560,12 +564,33 @@
     let filteredData = [];
     let currentEditingItem = null;
     let charts = {};
+    let currentValorTotal = 0;
 
     // Estado da ordenação da tabela
     let sortState = {
       column: null,
-      direction: 'asc' // 'asc' ou 'desc'
+      direction: 'asc'
     };
+
+    // =========================================================================
+    // CONTROLE DE VISIBILIDADE DE VALORES (OCULTO POR PADRÃO)
+    // =========================================================================
+    function isValuesVisible() {
+      const cb = document.getElementById("toggle-valores");
+      return cb ? cb.checked : false;
+    }
+
+    function formatDisplayBRL(value) {
+      if (!isValuesVisible()) return "R$ ••••••";
+      return formatBRL(value);
+    }
+
+    function toggleValuesVisibility() {
+      document.getElementById("kpi-valor").innerText = formatDisplayBRL(currentValorTotal);
+      if (currentEditingItem) {
+        document.getElementById("m-valor").innerText = formatDisplayBRL(currentEditingItem["Valor Materiais Externos"]);
+      }
+    }
 
     // =========================================================================
     // CARREGAMENTO E PARSE DO CSV
@@ -691,7 +716,7 @@
         const andamento = document.getElementById("kpi-andamento").innerText;
         const concluidas = document.getElementById("kpi-concluidas").innerText;
         const aprovacao = document.getElementById("kpi-aprovacao").innerText;
-        const fatB = document.getElementById("kpi-valor").innerText;
+        const fatB = formatBRL(currentValorTotal);
 
         const kpiCards = [
           { colStart: "B", colEnd: "C", label: "TOTAL DEMANDAS", val: total, bg: "FFF8FAFC", border: "FFCBD5E1", txtColor: "FF0F172A" },
@@ -1210,6 +1235,7 @@
         valorTotal += parseCurrency(r["Valor Materiais Externos"]);
       });
 
+      currentValorTotal = valorTotal;
       const pct = (v) => total > 0 ? ((v / total) * 100).toFixed(1) + "%" : "0%";
 
       document.getElementById("kpi-total").innerText = total;
@@ -1221,11 +1247,11 @@
       document.getElementById("kpi-concluidas-pct").innerText = pct(concluidas);
       document.getElementById("kpi-aprovacao").innerText = aprovacao;
       document.getElementById("kpi-canceladas").innerText = `${canceladas} canc.`;
-      document.getElementById("kpi-valor").innerText = formatBRL(valorTotal);
+      document.getElementById("kpi-valor").innerText = formatDisplayBRL(valorTotal);
     }
 
     // =========================================================================
-    // PAINEL PROGRESSO POR REGIONAL / CN (ESTILO BARRAS ROXAS)
+    // PAINEL PROGRESSO POR REGIONAL / CN (TODOS OS DDDS VISÍVEIS SEM ROLAGEM)
     // =========================================================================
     function renderCNProgressPanel() {
       const container = document.getElementById("cn-progress-list");
@@ -1244,7 +1270,6 @@
         return new Date(y, m - 1, d);
       };
 
-      // Extrai quantidade de bancos/itens da coluna SGM quando houver ("3 Bancos de Baterias") ou conta 1 por demanda
       const extractQty = (r) => {
         const sgm = (r["SGM"] || "").trim();
         const match = sgm.match(/^(\d+)\s*banco/i);
@@ -1256,7 +1281,7 @@
 
       filteredData.forEach(r => {
         const st = (r["Status Execução"] || "").toLowerCase();
-        if (st.includes("cancelad")) return; // Ignora canceladas no progresso
+        if (st.includes("cancelad")) return;
 
         const reg = r["Regional"] || "N/I";
         const qty = extractQty(r);
@@ -1281,7 +1306,6 @@
           cnMap[reg].doneSites += 1;
           cnMap[reg].doneUnits += qty;
         } else {
-          // Verifica se está atrasado (Data Programação ou Data Execução anterior a hoje e não concluída)
           const planDt = parseDateObj(r["Data Programação"] || r["Data Execução"]);
           if (planDt && planDt < today) {
             cnMap[reg].lateSites += 1;
@@ -1315,7 +1339,7 @@
 
         return `
           <div>
-            <div class="flex items-baseline justify-between mb-1.5">
+            <div class="flex items-baseline justify-between mb-1">
               <span class="text-xs font-extrabold text-slate-800">${reg}</span>
               <div class="text-xs">
                 <strong class="font-extrabold text-slate-800">${info.doneUnits}</strong><span class="text-slate-400">/${info.totalUnits} ${unitLabel}</span>
@@ -1323,10 +1347,10 @@
                 <span class="font-extrabold text-[#9333ea]">${pctFmt}</span>
               </div>
             </div>
-            <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden">
+            <div class="w-full h-2 bg-purple-100 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-[#7e22ce] to-[#a855f7] rounded-full transition-all duration-500" style="width: ${Math.min(pct, 100)}%"></div>
             </div>
-            <div class="text-[11px] mt-1">
+            <div class="text-[10.5px] leading-tight mt-1">
               ${subtext}
             </div>
           </div>
@@ -1469,14 +1493,12 @@
         const dpNorm = normalizeDate(r["Data Programação"]);
         const deNorm = normalizeDate(r["Data Execução"]);
 
-        // Planejado usa Data Programação (ou Data Execução caso Data Programação esteja vazia)
         const planDate = dpNorm || deNorm;
         if (planDate && !st.includes("cancelad")) {
           allDatesMap.set(planDate.iso, planDate);
           planejadoDiaMap[planDate.iso] = (planejadoDiaMap[planDate.iso] || 0) + 1;
         }
 
-        // Realizado usa Data Execução quando Concluída
         if (deNorm && st.includes("conclu")) {
           allDatesMap.set(deNorm.iso, deNorm);
           concluidaDiaMap[deNorm.iso] = (concluidaDiaMap[deNorm.iso] || 0) + 1;
@@ -1751,7 +1773,7 @@
       document.getElementById("m-data-criacao").innerText = `${item["Data Criação"] || "-"}${item["FASE"] ? " • " + item["FASE"] : ""}`;
       document.getElementById("m-regional").innerText = `${item["Regional"] || "-"} (${item["Unidade Negócio"] || "-"})`;
       document.getElementById("m-estado-os").innerText = item["Denominação Estado OS"] || "-";
-      document.getElementById("m-valor").innerText = formatBRL(item["Valor Materiais Externos"]);
+      document.getElementById("m-valor").innerText = formatDisplayBRL(item["Valor Materiais Externos"]);
       document.getElementById("m-descricao").innerText = item["Descrição OS"] || "Sem descrição cadastrada.";
 
       const repCount = parseInt(item["Reprogramação"]) || 0;
