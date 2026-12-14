@@ -254,24 +254,46 @@
     </div>
   </div>
 
-  <!-- 3. GRÁFICOS ANALÍTICOS -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
-    <!-- Gráfico 1: Demandas por Regional (Empilhado Executadas x Pendentes em Qtde) -->
-    <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
-      <div>
+  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: PLANEJADO X REALIZADO (2/3) + PROGRESSO POR REGIONAL / CN (1/3) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6 items-stretch">
+    
+    <!-- Gráfico Evolutivo: Planejado x Realizado + Executados Diários (2/3) -->
+    <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
         <div class="flex items-center gap-2">
-          <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-600"></i>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">DEMANDAS POR REGIONAL</h2>
+          <h2 class="text-sm font-extrabold text-slate-800">Planejado x Realizado</h2>
+          <span class="text-xs text-slate-400">• demandas acumuladas e execução diária</span>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Executadas x Pendentes por área (Quantidade)</p>
+        <div id="timeline-summary" class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+          Até hoje: <strong class="text-slate-900">0</strong> executadas de <strong class="text-slate-900">0</strong> previstas
+        </div>
       </div>
-      <div class="h-60 mt-4 relative">
-        <canvas id="chartRegional"></canvas>
+      <div class="h-80 lg:h-[360px] relative">
+        <canvas id="chartTimeline"></canvas>
       </div>
-      <p class="text-[11px] text-center text-slate-400 mt-3 pt-2 border-t border-slate-100">Distribuição operacional por Regional</p>
     </div>
 
-    <!-- Gráfico 2: Status de Execução -->
+    <!-- Painel Progresso por Regional / CN (1/3 - Estilo Barras Roxas) -->
+    <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-800">Progresso por Regional / CN</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Avanço de execução e acompanhamento de prazos</p>
+        </div>
+        <span id="cn-total-badge" class="text-[10px] font-bold bg-purple-50 text-purple-700 px-2 py-0.5 rounded border border-purple-200">
+          0 áreas
+        </span>
+      </div>
+      <div id="cn-progress-list" class="space-y-4 overflow-y-auto max-h-[360px] pr-1 flex-1">
+        <!-- Preenchido dinamicamente via JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 4. LINHA INFERIOR DE GRÁFICOS: STATUS DE EXECUÇÃO (1/2) + REPROGRAMAÇÕES POR ÁREA (1/2) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+    <!-- Status de Execução -->
     <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-2">
@@ -280,13 +302,13 @@
         </div>
         <p class="text-[11px] text-slate-400 mt-0.5">Concluída, Em andamento, Aprovação e Análise</p>
       </div>
-      <div class="h-60 mt-4 relative flex items-center justify-center">
+      <div class="h-64 mt-4 relative flex items-center justify-center">
         <canvas id="chartStatus"></canvas>
       </div>
       <p class="text-[11px] text-center text-slate-400 mt-3 pt-2 border-t border-slate-100">Distribuição percentual por status</p>
     </div>
 
-    <!-- Gráfico 3: Reprogramações por Área -->
+    <!-- Reprogramações por Área -->
     <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-2">
@@ -295,30 +317,14 @@
         </div>
         <p class="text-[11px] text-slate-400 mt-0.5">Ordenado por volume • Ocorrências por regional</p>
       </div>
-      <div class="h-60 mt-4 relative">
+      <div class="h-64 mt-4 relative">
         <canvas id="chartReprogArea"></canvas>
       </div>
       <p class="text-[11px] text-center text-slate-400 mt-3 pt-2 border-t border-slate-100">Controle de alterações de cronograma por área</p>
     </div>
   </div>
 
-  <!-- Gráfico Evolutivo: Planejado x Realizado + Executados Diários (Mesmo Eixo) -->
-  <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow mb-6">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
-      <div class="flex items-center gap-2">
-        <h2 class="text-sm font-extrabold text-slate-800">Planejado x Realizado</h2>
-        <span class="text-xs text-slate-400">• demandas acumuladas e execução diária</span>
-      </div>
-      <div id="timeline-summary" class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
-        Até hoje: <strong class="text-slate-900">0</strong> executadas de <strong class="text-slate-900">0</strong> previstas
-      </div>
-    </div>
-    <div class="h-72 relative">
-      <canvas id="chartTimeline"></canvas>
-    </div>
-  </div>
-
-  <!-- 4. BASE DE DETALHAMENTO -->
+  <!-- 5. BASE DE DETALHAMENTO -->
   <div class="bg-white rounded-xl border border-slate-200/80 card-shadow overflow-hidden">
     <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
       <div>
@@ -389,7 +395,7 @@
     </div>
   </div>
 
-  <!-- 5. MODAL DE VISUALIZAÇÃO COMPLETA E EDIÇÃO NA PLANILHA -->
+  <!-- 6. MODAL DE VISUALIZAÇÃO COMPLETA E EDIÇÃO NA PLANILHA -->
   <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden border border-slate-200 my-8">
       
@@ -616,7 +622,7 @@
     }
 
     // =========================================================================
-    // EXPORTAR EXCEL EXECUTIVO (.XLSX) COM ABA DASHBOARD + GRÁFICOS + ABA ANALÍTICA
+    // EXPORTAR EXCEL EXECUTIVO (.XLSX)
     // =========================================================================
     async function exportDashboardExcel() {
       if (!filteredData || filteredData.length === 0) {
@@ -635,9 +641,6 @@
         workbook.creator = "Portal Projetos Especiais • TEL SPI";
         workbook.created = new Date();
 
-        // ---------------------------------------------------------------------
-        // ABA 1: DASHBOARD (PAINEL EXECUTIVO + GRÁFICOS + TABELAS RESUMO)
-        // ---------------------------------------------------------------------
         const wsDash = workbook.addWorksheet("Dashboard", {
           views: [{ showGridLines: true }]
         });
@@ -732,9 +735,9 @@
           });
         });
 
-        // --- INSERÇÃO DOS GRÁFICOS ---
         function getCanvasBase64WithWhiteBg(canvasId) {
           const srcCanvas = document.getElementById(canvasId);
+          if (!srcCanvas) return null;
           const tempCanvas = document.createElement("canvas");
           tempCanvas.width = srcCanvas.width;
           tempCanvas.height = srcCanvas.height;
@@ -745,59 +748,39 @@
           return tempCanvas.toDataURL("image/png");
         }
 
-        wsDash.mergeCells("B8:G8");
-        wsDash.getCell("B8").value = "DEMANDAS POR REGIONAL (EXECUTADAS X PENDENTES)";
+        // Linha 8: Evolutivo Planejado x Realizado (B8:N21)
+        wsDash.mergeCells("B8:N8");
+        wsDash.getCell("B8").value = "EVOLUTIVO • PLANEJADO X REALIZADO & EXECUTADAS DIÁRIAS";
         styleSectionHeader(wsDash.getCell("B8"));
-
-        wsDash.mergeCells("I8:N8");
-        wsDash.getCell("I8").value = "STATUS DE EXECUÇÃO (%)";
-        styleSectionHeader(wsDash.getCell("I8"));
         wsDash.getRow(8).height = 22;
 
-        const imgRegId = workbook.addImage({
-          base64: getCanvasBase64WithWhiteBg("chartRegional"),
-          extension: "png"
-        });
-        wsDash.addImage(imgRegId, {
-          tl: { col: 1, row: 8 },
-          br: { col: 7, row: 21 }
-        });
+        const imgTimeBase64 = getCanvasBase64WithWhiteBg("chartTimeline");
+        if (imgTimeBase64) {
+          const imgTimeId = workbook.addImage({ base64: imgTimeBase64, extension: "png" });
+          wsDash.addImage(imgTimeId, { tl: { col: 1, row: 8 }, br: { col: 14, row: 21 } });
+        }
 
-        const imgStatId = workbook.addImage({
-          base64: getCanvasBase64WithWhiteBg("chartStatus"),
-          extension: "png"
-        });
-        wsDash.addImage(imgStatId, {
-          tl: { col: 8, row: 8 },
-          br: { col: 14, row: 21 }
-        });
-
+        // Linha 23: Status de Execução & Reprogramações por Área
         wsDash.mergeCells("B23:G23");
-        wsDash.getCell("B23").value = "REPROGRAMAÇÕES POR ÁREA";
+        wsDash.getCell("B23").value = "STATUS DE EXECUÇÃO (%)";
         styleSectionHeader(wsDash.getCell("B23"));
 
         wsDash.mergeCells("I23:N23");
-        wsDash.getCell("I23").value = "EVOLUTIVO • PLANEJADO X REALIZADO & EXECUTADAS DIÁRIAS";
+        wsDash.getCell("I23").value = "REPROGRAMAÇÕES POR ÁREA";
         styleSectionHeader(wsDash.getCell("I23"));
         wsDash.getRow(23).height = 22;
 
-        const imgRepId = workbook.addImage({
-          base64: getCanvasBase64WithWhiteBg("chartReprogArea"),
-          extension: "png"
-        });
-        wsDash.addImage(imgRepId, {
-          tl: { col: 1, row: 23 },
-          br: { col: 7, row: 36 }
-        });
+        const imgStatBase64 = getCanvasBase64WithWhiteBg("chartStatus");
+        if (imgStatBase64) {
+          const imgStatId = workbook.addImage({ base64: imgStatBase64, extension: "png" });
+          wsDash.addImage(imgStatId, { tl: { col: 1, row: 23 }, br: { col: 7, row: 36 } });
+        }
 
-        const imgTimeId = workbook.addImage({
-          base64: getCanvasBase64WithWhiteBg("chartTimeline"),
-          extension: "png"
-        });
-        wsDash.addImage(imgTimeId, {
-          tl: { col: 8, row: 23 },
-          br: { col: 14, row: 36 }
-        });
+        const imgRepBase64 = getCanvasBase64WithWhiteBg("chartReprogArea");
+        if (imgRepBase64) {
+          const imgRepId = workbook.addImage({ base64: imgRepBase64, extension: "png" });
+          wsDash.addImage(imgRepId, { tl: { col: 8, row: 23 }, br: { col: 14, row: 36 } });
+        }
 
         // --- TABELAS CONSOLIDADAS ---
         wsDash.mergeCells("B38:G38");
@@ -1242,90 +1225,123 @@
     }
 
     // =========================================================================
+    // PAINEL PROGRESSO POR REGIONAL / CN (ESTILO BARRAS ROXAS)
+    // =========================================================================
+    function renderCNProgressPanel() {
+      const container = document.getElementById("cn-progress-list");
+      const badgeEl = document.getElementById("cn-total-badge");
+      if (!container) return;
+
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+
+      const parseDateObj = (str) => {
+        if (!str || !str.includes("/")) return null;
+        const parts = str.split(" ")[0].trim().split("/").map(Number);
+        if (parts.length < 2) return null;
+        const d = parts[0], m = parts[1], y = parts[2] || new Date().getFullYear();
+        if (!d || !m || !y) return null;
+        return new Date(y, m - 1, d);
+      };
+
+      // Extrai quantidade de bancos/itens da coluna SGM quando houver ("3 Bancos de Baterias") ou conta 1 por demanda
+      const extractQty = (r) => {
+        const sgm = (r["SGM"] || "").trim();
+        const match = sgm.match(/^(\d+)\s*banco/i);
+        return match ? parseInt(match[1], 10) : 1;
+      };
+
+      const cnMap = {};
+      let hasUnits = false;
+
+      filteredData.forEach(r => {
+        const st = (r["Status Execução"] || "").toLowerCase();
+        if (st.includes("cancelad")) return; // Ignora canceladas no progresso
+
+        const reg = r["Regional"] || "N/I";
+        const qty = extractQty(r);
+        if (qty > 1) hasUnits = true;
+
+        if (!cnMap[reg]) {
+          cnMap[reg] = {
+            totalSites: 0,
+            doneSites: 0,
+            lateSites: 0,
+            totalUnits: 0,
+            doneUnits: 0,
+            lateUnits: 0
+          };
+        }
+
+        cnMap[reg].totalSites += 1;
+        cnMap[reg].totalUnits += qty;
+
+        const isDone = st.includes("conclu");
+        if (isDone) {
+          cnMap[reg].doneSites += 1;
+          cnMap[reg].doneUnits += qty;
+        } else {
+          // Verifica se está atrasado (Data Programação ou Data Execução anterior a hoje e não concluída)
+          const planDt = parseDateObj(r["Data Programação"] || r["Data Execução"]);
+          if (planDt && planDt < today) {
+            cnMap[reg].lateSites += 1;
+            cnMap[reg].lateUnits += qty;
+          }
+        }
+      });
+
+      const entries = Object.entries(cnMap).sort((a, b) =>
+        a[0].localeCompare(b[0], "pt-BR", { numeric: true })
+      );
+
+      if (badgeEl) {
+        badgeEl.innerText = `${entries.length} ${entries.length === 1 ? "regional" : "regionais"}`;
+      }
+
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-10">Nenhum dado ativo para exibir.</div>`;
+        return;
+      }
+
+      const unitLabel = hasUnits ? "bancos" : "demandas";
+
+      container.innerHTML = entries.map(([reg, info]) => {
+        const pct = info.totalUnits > 0 ? ((info.doneUnits / info.totalUnits) * 100) : 0;
+        const pctFmt = pct.toFixed(1).replace(".", ",") + "%";
+
+        const subtext = info.lateSites > 0
+          ? `<span class="text-rose-600 font-semibold">${info.doneSites}/${info.totalSites} sites concluídos • ${info.lateSites} ${info.lateSites === 1 ? "atrasado" : "atrasados"} (${info.lateUnits} ${unitLabel})</span>`
+          : `<span class="text-slate-400">${info.doneSites}/${info.totalSites} sites concluídos • nenhum atraso</span>`;
+
+        return `
+          <div>
+            <div class="flex items-baseline justify-between mb-1.5">
+              <span class="text-xs font-extrabold text-slate-800">${reg}</span>
+              <div class="text-xs">
+                <strong class="font-extrabold text-slate-800">${info.doneUnits}</strong><span class="text-slate-400">/${info.totalUnits} ${unitLabel}</span>
+                <span class="text-slate-300 mx-1">•</span>
+                <span class="font-extrabold text-[#9333ea]">${pctFmt}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#7e22ce] to-[#a855f7] rounded-full transition-all duration-500" style="width: ${Math.min(pct, 100)}%"></div>
+            </div>
+            <div class="text-[11px] mt-1">
+              ${subtext}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
     // GRÁFICOS ATUALIZADOS
     // =========================================================================
     function updateCharts() {
       const totalFiltered = filteredData.length;
 
-      // 1. GRÁFICO POR REGIONAL
-      const regStats = {};
-      filteredData.forEach(r => {
-        const reg = r["Regional"] || "N/I";
-        if (!regStats[reg]) {
-          regStats[reg] = { executadas: 0, pendentes: 0 };
-        }
-        const st = (r["Status Execução"] || "").toLowerCase();
-        if (st.includes("conclu")) {
-          regStats[reg].executadas += 1;
-        } else if (!st.includes("cancelad")) {
-          regStats[reg].pendentes += 1;
-        }
-      });
-
-      const regSorted = Object.entries(regStats).sort((a, b) => {
-        const totA = a[1].executadas + a[1].pendentes;
-        const totB = b[1].executadas + b[1].pendentes;
-        return totB - totA;
-      });
-
-      const regLabels = regSorted.map(i => i[0]);
-      const regExecVals = regSorted.map(i => i[1].executadas);
-      const regPendVals = regSorted.map(i => i[1].pendentes);
-
-      renderChart("chartRegional", "bar", {
-        labels: regLabels,
-        datasets: [
-          {
-            label: "Executadas",
-            data: regExecVals,
-            backgroundColor: "#10b981",
-            borderRadius: { topLeft: 0, topRight: 0, bottomLeft: 4, bottomRight: 4 },
-            barPercentage: 0.65
-          },
-          {
-            label: "Pendentes",
-            data: regPendVals,
-            backgroundColor: "#f59e0b",
-            borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
-            barPercentage: 0.65
-          }
-        ]
-      }, {
-        layout: { padding: { top: 8 } },
-        plugins: {
-          legend: {
-            position: "top",
-            labels: {
-              usePointStyle: true,
-              pointStyle: "rectRounded",
-              boxWidth: 10,
-              font: { size: 10.5, weight: "700" },
-              color: "#475569",
-              padding: 12
-            }
-          },
-          datalabels: {
-            color: "#ffffff",
-            anchor: "center",
-            align: "center",
-            font: { weight: "800", size: 11 },
-            formatter: (val) => val > 0 ? val : ""
-          }
-        },
-        scales: {
-          x: {
-            stacked: true,
-            grid: { display: false },
-            ticks: { font: { size: 10, weight: "700" }, color: "#475569" }
-          },
-          y: {
-            stacked: true,
-            beginAtZero: true,
-            grid: { color: "#f1f5f9" },
-            ticks: { precision: 0, font: { size: 10 }, color: "#64748b" }
-          }
-        }
-      });
+      // 1. PAINEL PROGRESSO POR REGIONAL / CN
+      renderCNProgressPanel();
 
       // 2. GRÁFICO STATUS DE EXECUÇÃO
       const statMap = {};
@@ -1429,7 +1445,7 @@
       // 4. GRÁFICO EVOLUTIVO: PLANEJADO X REALIZADO (LINHA AZUL) + COLUNA VERDE DIÁRIA (MESMO EIXO)
       const concluidaDiaMap = {};
       const planejadoDiaMap = {};
-      const allDatesMap = new Map(); // Chave: 'YYYY-MM-DD' -> Label: 'DD/MM/YYYY'
+      const allDatesMap = new Map();
 
       const normalizeDate = (str) => {
         if (!str || !str.includes("/")) return null;
@@ -1453,7 +1469,7 @@
         const dpNorm = normalizeDate(r["Data Programação"]);
         const deNorm = normalizeDate(r["Data Execução"]);
 
-        // Planejado usa Data Programação (ou Data Execução caso Data Programação não esteja preenchida)
+        // Planejado usa Data Programação (ou Data Execução caso Data Programação esteja vazia)
         const planDate = dpNorm || deNorm;
         if (planDate && !st.includes("cancelad")) {
           allDatesMap.set(planDate.iso, planDate);
@@ -1469,7 +1485,6 @@
 
       const sortedDates = [...allDatesMap.values()].sort((a, b) => a.dateObj - b.dateObj);
 
-      // Ponto de corte "Até hoje" (última data <= hoje ou última data com execução concluída)
       let lastRealizedIdx = -1;
       sortedDates.forEach((dtObj, idx) => {
         if (dtObj.dateObj <= today || (concluidaDiaMap[dtObj.iso] || 0) > 0) {
@@ -1496,13 +1511,11 @@
         return accPlanejado;
       });
 
-      // Atualiza o resumo superior direito: "Até hoje: X executadas de Y previstas"
       const summaryEl = document.getElementById("timeline-summary");
       if (summaryEl) {
         summaryEl.innerHTML = `Até hoje: <strong class="text-slate-900 font-extrabold">${accRealizado}</strong> executadas de <strong class="text-slate-900 font-extrabold">${previstasAteHoje}</strong> previstas`;
       }
 
-      // Rótulos do eixo X no formato DD/MM
       const shortLabels = sortedDates.map(dt => dt.label.slice(0, 5));
 
       renderChart("chartTimeline", "bar", {
@@ -1513,7 +1526,7 @@
             label: "Realizado (Acumulado)",
             data: realizadoAcumulado,
             stepped: "before",
-            borderColor: "#2563eb", // Linha azul
+            borderColor: "#2563eb",
             backgroundColor: "#2563eb",
             borderWidth: 2.5,
             pointRadius: (ctx) => ctx.dataIndex === lastRealizedIdx ? 4 : 0,
@@ -1559,7 +1572,7 @@
             borderRadius: 4,
             barPercentage: 0.45,
             maxBarThickness: 26,
-            yAxisID: "y", // Mesmo eixo Y do acumulado para ficar abaixo do total acumulado
+            yAxisID: "y",
             order: 3,
             datalabels: {
               display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
