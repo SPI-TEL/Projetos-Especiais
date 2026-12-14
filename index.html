@@ -302,7 +302,7 @@
     </div>
   </div>
 
-  <!-- Gráfico Evolutivo: Planejado x Realizado + Executados Diários -->
+  <!-- Gráfico Evolutivo: Planejado x Realizado + Executados Diários (Mesmo Eixo) -->
   <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow mb-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
       <div class="flex items-center gap-2">
@@ -357,7 +357,7 @@
             </th>
             <th onclick="sortByColumn('dataExecucao')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
               <div class="flex items-center gap-1.5">
-                <span>DATA EXECUÇÃO</span>
+                <span>PROG. / EXECUÇÃO</span>
                 <span id="sort-icon-dataExecucao" class="text-slate-400 text-[10px]">⇅</span>
               </div>
             </th>
@@ -461,11 +461,16 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Data Execução -->
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Data Execução</label>
-              <input type="text" id="edit-data-execucao" placeholder="Ex: 25/11/2026 08:00" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
-              <span class="text-[10px] text-slate-400">Formato: DD/MM/AAAA HH:MM</span>
+            <!-- Data Programação & Data Execução -->
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Data Programação</label>
+                <input type="text" id="edit-data-programacao" placeholder="DD/MM/AAAA" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Data Execução</label>
+                <input type="text" id="edit-data-execucao" placeholder="DD/MM/AAAA" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              </div>
             </div>
 
             <!-- Status Execução -->
@@ -637,26 +642,25 @@
           views: [{ showGridLines: true }]
         });
 
-        // Largura das colunas do Dashboard (A até O)
         wsDash.columns = [
-          { width: 3 },  // A (margem)
+          { width: 3 },  // A
           { width: 22 }, // B
           { width: 15 }, // C
           { width: 15 }, // D
           { width: 15 }, // E
           { width: 15 }, // F
           { width: 16 }, // G
-          { width: 3 },  // H (espaçador)
+          { width: 3 },  // H
           { width: 22 }, // I
           { width: 15 }, // J
           { width: 15 }, // K
           { width: 15 }, // L
           { width: 15 }, // M
           { width: 16 }, // N
-          { width: 3 }   // O (margem)
+          { width: 3 }   // O
         ];
 
-        // --- CABEÇALHO INSTITUCIONAL (LINHAS 2 A 4) ---
+        // --- CABEÇALHO INSTITUCIONAL ---
         wsDash.mergeCells("B2:N2");
         const titleCell = wsDash.getCell("B2");
         titleCell.value = "CONTROLE DE PROJETOS ESPECIAIS • GESTÃO & EXECUÇÃO — TEL SPI";
@@ -678,7 +682,7 @@
         subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
         wsDash.getRow(3).height = 20;
 
-        // --- CARDS DE KPIs (LINHAS 5 E 6) ---
+        // --- CARDS DE KPIs ---
         const total = filteredData.length;
         const reprog = document.getElementById("kpi-reprog").innerText;
         const andamento = document.getElementById("kpi-andamento").innerText;
@@ -728,7 +732,7 @@
           });
         });
 
-        // --- INSERÇÃO DOS GRÁFICOS DO PAINEL COMO IMAGENS (LINHAS 8 A 37) ---
+        // --- INSERÇÃO DOS GRÁFICOS ---
         function getCanvasBase64WithWhiteBg(canvasId) {
           const srcCanvas = document.getElementById(canvasId);
           const tempCanvas = document.createElement("canvas");
@@ -795,7 +799,7 @@
           br: { col: 14, row: 36 }
         });
 
-        // --- TABELAS CONSOLIDADAS ABAIXO DOS GRÁFICOS (A PARTIR DA LINHA 38) ---
+        // --- TABELAS CONSOLIDADAS ---
         wsDash.mergeCells("B38:G38");
         wsDash.getCell("B38").value = "RESUMO OPERACIONAL POR REGIONAL";
         styleSectionHeader(wsDash.getCell("B38"));
@@ -885,7 +889,7 @@
           });
 
         // ---------------------------------------------------------------------
-        // ABA 2: BASE ANALÍTICA (TABELA COMPLETA FORMATADA SEM ########)
+        // ABA 2: BASE ANALÍTICA
         // ---------------------------------------------------------------------
         const wsBase = workbook.addWorksheet("Base Analitica", {
           views: [{ state: "frozen", ySplit: 1 }]
@@ -1077,8 +1081,10 @@
       const [datePart, timePart] = dateStr.trim().split(" ");
       if (!datePart || !datePart.includes("/")) return null;
       const parts = datePart.split("/").map(Number);
-      if (parts.length < 3) return null;
-      const [day, month, year] = parts;
+      if (parts.length < 2) return null;
+      const day = parts[0];
+      const month = parts[1];
+      const year = parts[2] || new Date().getFullYear();
       let hours = 0, minutes = 0;
       if (timePart && timePart.includes(":")) {
         const tParts = timePart.split(":").map(Number);
@@ -1122,8 +1128,8 @@
 
       filteredData.sort((a, b) => {
         if (column === 'dataExecucao') {
-          const tsA = parseBrazilianDate(a["Data Execução"]);
-          const tsB = parseBrazilianDate(b["Data Execução"]);
+          const tsA = parseBrazilianDate(a["Data Execução"] || a["Data Programação"]);
+          const tsB = parseBrazilianDate(b["Data Execução"] || b["Data Programação"]);
           if (tsA === null && tsB === null) return 0;
           if (tsA === null) return 1;
           if (tsB === null) return -1;
@@ -1420,63 +1426,69 @@
         }
       });
 
-      // 4. GRÁFICO EVOLUTIVO: PLANEJADO X REALIZADO (DEGRAU) + COLUNA VERDE DIÁRIA
+      // 4. GRÁFICO EVOLUTIVO: PLANEJADO X REALIZADO (LINHA AZUL) + COLUNA VERDE DIÁRIA (MESMO EIXO)
       const concluidaDiaMap = {};
       const planejadoDiaMap = {};
-      const allDatesSet = new Set();
+      const allDatesMap = new Map(); // Chave: 'YYYY-MM-DD' -> Label: 'DD/MM/YYYY'
 
-      const parseDateBR = (str) => {
+      const normalizeDate = (str) => {
         if (!str || !str.includes("/")) return null;
-        const [d, m, y] = str.split(" ")[0].split("/").map(Number);
+        const cleanPart = str.split(" ")[0].trim();
+        const parts = cleanPart.split("/").map(Number);
+        if (parts.length < 2) return null;
+        const d = parts[0];
+        const m = parts[1];
+        const y = parts[2] || new Date().getFullYear();
         if (!d || !m || !y) return null;
-        return new Date(y, m - 1, d);
+        const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const label = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+        return { iso, label, dateObj: new Date(y, m - 1, d) };
       };
 
       const today = new Date();
       today.setHours(23, 59, 59, 999);
 
       filteredData.forEach(r => {
-        const de = (r["Data Execução"] || "").split(" ")[0];
         const st = (r["Status Execução"] || "").toLowerCase();
+        const dpNorm = normalizeDate(r["Data Programação"]);
+        const deNorm = normalizeDate(r["Data Execução"]);
 
-        if (de && de.includes("/")) {
-          allDatesSet.add(de);
+        // Planejado usa Data Programação (ou Data Execução caso Data Programação não esteja preenchida)
+        const planDate = dpNorm || deNorm;
+        if (planDate && !st.includes("cancelad")) {
+          allDatesMap.set(planDate.iso, planDate);
+          planejadoDiaMap[planDate.iso] = (planejadoDiaMap[planDate.iso] || 0) + 1;
+        }
 
-          // Planejado (cronograma): todas as OS não canceladas com data programada/execução
-          if (!st.includes("cancelad")) {
-            planejadoDiaMap[de] = (planejadoDiaMap[de] || 0) + 1;
-          }
-
-          // Realizado: OS efetivamente concluídas
-          if (st.includes("conclu")) {
-            concluidaDiaMap[de] = (concluidaDiaMap[de] || 0) + 1;
-          }
+        // Realizado usa Data Execução quando Concluída
+        if (deNorm && st.includes("conclu")) {
+          allDatesMap.set(deNorm.iso, deNorm);
+          concluidaDiaMap[deNorm.iso] = (concluidaDiaMap[deNorm.iso] || 0) + 1;
         }
       });
 
-      const allDates = [...allDatesSet].sort((a, b) => parseDateBR(a) - parseDateBR(b));
+      const sortedDates = [...allDatesMap.values()].sort((a, b) => a.dateObj - b.dateObj);
 
-      // Define o ponto de corte "Até hoje" (última data <= hoje ou última data com execução concluída)
+      // Ponto de corte "Até hoje" (última data <= hoje ou última data com execução concluída)
       let lastRealizedIdx = -1;
-      allDates.forEach((d, idx) => {
-        const dt = parseDateBR(d);
-        if ((dt && dt <= today) || (concluidaDiaMap[d] || 0) > 0) {
+      sortedDates.forEach((dtObj, idx) => {
+        if (dtObj.dateObj <= today || (concluidaDiaMap[dtObj.iso] || 0) > 0) {
           lastRealizedIdx = idx;
         }
       });
 
-      const concluidaDiaVals = allDates.map(d => concluidaDiaMap[d] || 0);
-      const planejadoDiaVals = allDates.map(d => planejadoDiaMap[d] || 0);
+      const concluidaDiaVals = sortedDates.map(dt => concluidaDiaMap[dt.iso] || 0);
+      const planejadoDiaVals = sortedDates.map(dt => planejadoDiaMap[dt.iso] || 0);
 
       let accRealizado = 0;
-      const realizadoAcumulado = allDates.map((d, idx) => {
+      const realizadoAcumulado = sortedDates.map((dt, idx) => {
         accRealizado += concluidaDiaVals[idx];
-        return idx <= lastRealizedIdx ? accRealizado : null; // Interrompe a linha roxa após "hoje"
+        return idx <= lastRealizedIdx ? accRealizado : null;
       });
 
       let accPlanejado = 0;
       let previstasAteHoje = 0;
-      const planejadoAcumulado = allDates.map((d, idx) => {
+      const planejadoAcumulado = sortedDates.map((dt, idx) => {
         accPlanejado += planejadoDiaVals[idx];
         if (idx <= lastRealizedIdx) {
           previstasAteHoje = accPlanejado;
@@ -1491,23 +1503,20 @@
       }
 
       // Rótulos do eixo X no formato DD/MM
-      const shortLabels = allDates.map(d => {
-        const parts = d.split("/");
-        return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : d;
-      });
+      const shortLabels = sortedDates.map(dt => dt.label.slice(0, 5));
 
       renderChart("chartTimeline", "bar", {
         labels: shortLabels,
         datasets: [
           {
             type: "line",
-            label: "Realizado",
+            label: "Realizado (Acumulado)",
             data: realizadoAcumulado,
             stepped: "before",
-            borderColor: "#6b00b6",
-            backgroundColor: "#6b00b6",
+            borderColor: "#2563eb", // Linha azul
+            backgroundColor: "#2563eb",
             borderWidth: 2.5,
-            pointRadius: (ctx) => ctx.dataIndex === lastRealizedIdx ? 3.5 : 0,
+            pointRadius: (ctx) => ctx.dataIndex === lastRealizedIdx ? 4 : 0,
             pointHoverRadius: 5,
             fill: false,
             spanGaps: false,
@@ -1518,14 +1527,14 @@
               anchor: "end",
               align: "top",
               offset: 4,
-              color: "#6b00b6",
+              color: "#1d4ed8",
               font: { weight: "800", size: 11.5 },
               formatter: (val) => val
             }
           },
           {
             type: "line",
-            label: "Planejado (cronograma original)",
+            label: "Planejado (Programação)",
             data: planejadoAcumulado,
             stepped: "before",
             borderColor: "#c026d3",
@@ -1550,7 +1559,7 @@
             borderRadius: 4,
             barPercentage: 0.45,
             maxBarThickness: 26,
-            yAxisID: "y1",
+            yAxisID: "y", // Mesmo eixo Y do acumulado para ficar abaixo do total acumulado
             order: 3,
             datalabels: {
               display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
@@ -1581,7 +1590,7 @@
           },
           tooltip: {
             callbacks: {
-              title: (items) => allDates[items[0].dataIndex] || items[0].label
+              title: (items) => sortedDates[items[0].dataIndex]?.label || items[0].label
             }
           }
         },
@@ -1606,16 +1615,6 @@
             border: { display: true, color: "#cbd5e1" },
             ticks: { color: "#64748b", font: { size: 10, weight: "600" }, precision: 0 },
             grid: { color: "#f1f5f9" }
-          },
-          y1: {
-            type: "linear",
-            display: true,
-            position: "right",
-            beginAtZero: true,
-            grace: "25%",
-            title: { display: true, text: "Executadas / Dia", color: "#10b981", font: { size: 10, weight: "700" } },
-            ticks: { color: "#10b981", font: { size: 10, weight: "600" }, precision: 0 },
-            grid: { drawOnChartArea: false }
           }
         }
       });
@@ -1672,9 +1671,10 @@
               </div>
             </td>
             <td class="py-3.5 px-4">
-              <span class="font-semibold ${row["Data Execução"] ? "text-slate-800" : "text-slate-400 italic"}">
-                ${row["Data Execução"] || "Não programada"}
-              </span>
+              <div class="font-semibold ${row["Data Execução"] ? "text-slate-800" : "text-slate-400 italic"}">
+                ${row["Data Execução"] || "Não executada"}
+              </div>
+              ${row["Data Programação"] ? `<div class="text-[10px] text-indigo-600 font-medium mt-0.5">Prog: ${row["Data Programação"]}</div>` : ""}
             </td>
             <td class="py-3.5 px-4">
               ${statusBadge}
@@ -1747,6 +1747,7 @@
       document.getElementById("m-badge-escalonamento").innerText = `Nível: ${escLabel}`;
 
       // Preenche campos editáveis
+      document.getElementById("edit-data-programacao").value = item["Data Programação"] || "";
       document.getElementById("edit-data-execucao").value = item["Data Execução"] || "";
       document.getElementById("edit-status-execucao").value = item["Status Execução"] || "";
       document.getElementById("edit-sgm").value = item["SGM"] || "";
@@ -1792,6 +1793,7 @@
         numeroOS: currentEditingItem["Número OS"],
         projeto: currentEditingItem["Projeto"],
         site: currentEditingItem["Site"],
+        dataProgramacao: document.getElementById("edit-data-programacao").value.trim(),
         dataExecucao: document.getElementById("edit-data-execucao").value.trim(),
         statusExecucao: document.getElementById("edit-status-execucao").value,
         sgm: document.getElementById("edit-sgm").value.trim(),
@@ -1811,6 +1813,7 @@
         const result = await response.json();
 
         if (result.status === "success") {
+          currentEditingItem["Data Programação"] = payload.dataProgramacao;
           currentEditingItem["Data Execução"] = payload.dataExecucao;
           currentEditingItem["Status Execução"] = payload.statusExecucao;
           currentEditingItem["SGM"] = payload.sgm;
