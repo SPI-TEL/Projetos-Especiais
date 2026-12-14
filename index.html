@@ -198,11 +198,18 @@
 
   <!-- 2. BARRA DE FILTROS -->
   <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow mb-6 no-print">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
       <div>
         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PROJETO</label>
         <select id="filter-projeto" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
           <option value="">Todos os Projetos</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">FASE</label>
+        <select id="filter-fase" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
+          <option value="">Todas as Fases</option>
         </select>
       </div>
 
@@ -332,7 +339,7 @@
           <tr>
             <th onclick="sortByColumn('projeto')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
               <div class="flex items-center gap-1.5">
-                <span>PROJETO / CRIAÇÃO</span>
+                <span>PROJETO / FASE / CRIAÇÃO</span>
                 <span id="sort-icon-projeto" class="text-slate-400 text-[10px]">⇅</span>
               </div>
             </th>
@@ -408,7 +415,7 @@
         <!-- Bloco 1: Metadados Fixos da OS -->
         <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div>
-            <span class="block text-[10px] font-bold uppercase text-slate-400">DATA CRIAÇÃO</span>
+            <span class="block text-[10px] font-bold uppercase text-slate-400">DATA CRIAÇÃO / FASE</span>
             <span id="m-data-criacao" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
           </div>
           <div>
@@ -661,10 +668,11 @@
         wsDash.mergeCells("B3:N3");
         const subCell = wsDash.getCell("B3");
         const fProj = document.getElementById("filter-projeto").value || "Todos os Projetos";
+        const fFase = document.getElementById("filter-fase").value || "Todas as Fases";
         const fStat = document.getElementById("filter-status").value || "Todos os Status";
         const fReg  = document.getElementById("filter-regional").value || "Todas as Regionais";
         const dataEmissao = new Date().toLocaleString("pt-BR");
-        subCell.value = `Emissão: ${dataEmissao}   |   Filtros Ativos -> Projeto: ${fProj}  •  Status: ${fStat}  •  Regional: ${fReg}`;
+        subCell.value = `Emissão: ${dataEmissao}   |   Filtros Ativos -> Projeto: ${fProj}  •  Fase: ${fFase}  •  Status: ${fStat}  •  Regional: ${fReg}`;
         subCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE2E8F0" } };
         subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
         subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
@@ -721,7 +729,6 @@
         });
 
         // --- INSERÇÃO DOS GRÁFICOS DO PAINEL COMO IMAGENS (LINHAS 8 A 37) ---
-        // Helper para capturar canvas com fundo branco sólido
         function getCanvasBase64WithWhiteBg(canvasId) {
           const srcCanvas = document.getElementById(canvasId);
           const tempCanvas = document.createElement("canvas");
@@ -734,7 +741,6 @@
           return tempCanvas.toDataURL("image/png");
         }
 
-        // Títulos das seções de gráficos
         wsDash.mergeCells("B8:G8");
         wsDash.getCell("B8").value = "DEMANDAS POR REGIONAL (EXECUTADAS X PENDENTES)";
         styleSectionHeader(wsDash.getCell("B8"));
@@ -744,7 +750,6 @@
         styleSectionHeader(wsDash.getCell("I8"));
         wsDash.getRow(8).height = 22;
 
-        // Imagem Gráfico 1 (Regional) -> B9:G21
         const imgRegId = workbook.addImage({
           base64: getCanvasBase64WithWhiteBg("chartRegional"),
           extension: "png"
@@ -754,7 +759,6 @@
           br: { col: 7, row: 21 }
         });
 
-        // Imagem Gráfico 2 (Status) -> I9:N21
         const imgStatId = workbook.addImage({
           base64: getCanvasBase64WithWhiteBg("chartStatus"),
           extension: "png"
@@ -764,7 +768,6 @@
           br: { col: 14, row: 21 }
         });
 
-        // Linha 23: Títulos Gráfico 3 e Gráfico 4
         wsDash.mergeCells("B23:G23");
         wsDash.getCell("B23").value = "REPROGRAMAÇÕES POR ÁREA";
         styleSectionHeader(wsDash.getCell("B23"));
@@ -774,7 +777,6 @@
         styleSectionHeader(wsDash.getCell("I23"));
         wsDash.getRow(23).height = 22;
 
-        // Imagem Gráfico 3 (Reprogramações por Área) -> B24:G36
         const imgRepId = workbook.addImage({
           base64: getCanvasBase64WithWhiteBg("chartReprogArea"),
           extension: "png"
@@ -784,7 +786,6 @@
           br: { col: 7, row: 36 }
         });
 
-        // Imagem Gráfico 4 (Evolutivo) -> I24:N36
         const imgTimeId = workbook.addImage({
           base64: getCanvasBase64WithWhiteBg("chartTimeline"),
           extension: "png"
@@ -795,7 +796,6 @@
         });
 
         // --- TABELAS CONSOLIDADAS ABAIXO DOS GRÁFICOS (A PARTIR DA LINHA 38) ---
-        // Tabela Esquerda (B38:G...): Consolidado por Regional
         wsDash.mergeCells("B38:G38");
         wsDash.getCell("B38").value = "RESUMO OPERACIONAL POR REGIONAL";
         styleSectionHeader(wsDash.getCell("B38"));
@@ -805,7 +805,7 @@
         const rHeadRow = wsDash.getRow(39);
         rHeadRow.height = 20;
         regHeaders.forEach((h, i) => {
-          const cell = rHeadRow.getCell(i + 2); // Col B = 2
+          const cell = rHeadRow.getCell(i + 2);
           cell.value = h;
           cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
@@ -842,14 +842,13 @@
             });
           });
 
-        // Tabela Direita (I38:N...): Consolidado por Projeto Especial
         wsDash.mergeCells("I38:N38");
         wsDash.getCell("I38").value = "RESUMO POR PROJETO ESPECIAL";
         styleSectionHeader(wsDash.getCell("I38"));
 
         const projHeaders = ["Projeto Especial", "Total OS", "Concluídas", "Reprog.", "% Exec.", "FAT-B"];
         projHeaders.forEach((h, i) => {
-          const cell = rHeadRow.getCell(i + 9); // Col I = 9
+          const cell = rHeadRow.getCell(i + 9);
           cell.value = h;
           cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
@@ -904,7 +903,6 @@
           return { header: key, key: key, width: w };
         });
 
-        // Estilo do cabeçalho da Base Analítica
         const baseHeader = wsBase.getRow(1);
         baseHeader.height = 24;
         baseHeader.eachCell(cell => {
@@ -921,7 +919,6 @@
           to: { row: 1, column: colKeys.length }
         };
 
-        // Adiciona linhas com formatação limpa
         filteredData.forEach((item, rIdx) => {
           const rowObj = {};
           colKeys.forEach(k => {
@@ -953,13 +950,12 @@
             if (colName === "Valor Materiais Externos") {
               cell.numFmt = '"R$ "#,##0.00';
               cell.alignment = { horizontal: "right", vertical: "middle" };
-            } else if (colName === "Reprogramação" || colName.includes("Data") || colName === "Regional") {
+            } else if (colName === "Reprogramação" || colName.includes("Data") || colName === "Regional" || colName === "FASE") {
               cell.alignment = { horizontal: "center", vertical: "middle" };
             } else {
               cell.alignment = { horizontal: "left", vertical: "middle" };
             }
 
-            // Destaque visual na coluna Status Execução
             if (colName === "Status Execução") {
               const st = (cell.value || "").toString().toLowerCase();
               cell.alignment = { horizontal: "center", vertical: "middle" };
@@ -977,7 +973,6 @@
           });
         });
 
-        // Gera e baixa o arquivo .xlsx
         const buffer = await workbook.xlsx.writeBuffer();
         const blob = new Blob([buffer], {
           type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -1006,10 +1001,13 @@
     // =========================================================================
     function populateFilterOptions() {
       const projetos = [...new Set(rawData.map(r => r["Projeto"]).filter(Boolean))].sort();
+      const fases = [...new Set(rawData.map(r => r["FASE"]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
       const statusList = [...new Set(rawData.map(r => r["Status Execução"]).filter(Boolean))].sort();
       const regionais = [...new Set(rawData.map(r => r["Regional"]).filter(Boolean))].sort();
 
       fillSelect("filter-projeto", projetos, "Todos os Projetos");
+      fillSelect("filter-fase", fases, "Todas as Fases");
       fillSelect("filter-status", statusList, "Todos os Status");
       fillSelect("filter-regional", regionais, "Todas as Regionais");
     }
@@ -1029,6 +1027,7 @@
 
     function applyFilters() {
       const fProj = document.getElementById("filter-projeto").value;
+      const fFase = document.getElementById("filter-fase").value;
       const fStat = document.getElementById("filter-status").value;
       const fReg  = document.getElementById("filter-regional").value;
       const fEsc  = document.getElementById("filter-escalonamento").value;
@@ -1036,6 +1035,7 @@
 
       filteredData = rawData.filter(row => {
         if (fProj && row["Projeto"] !== fProj) return false;
+        if (fFase && (row["FASE"] || "") !== fFase) return false;
         if (fStat && row["Status Execução"] !== fStat) return false;
         if (fReg && row["Regional"] !== fReg) return false;
 
@@ -1044,13 +1044,12 @@
         if (fEsc && fEsc !== "SEM_ESCALONAMENTO" && esc !== fEsc) return false;
 
         if (fSearch) {
-          const hay = `${row["Site"]} ${row["Número OS"]} ${row["SGM"]} ${row["Projeto"]} ${row["Descrição OS"]}`.toLowerCase();
+          const hay = `${row["Site"]} ${row["Número OS"]} ${row["SGM"]} ${row["Projeto"]} ${row["FASE"]} ${row["Descrição OS"]}`.toLowerCase();
           if (!hay.includes(fSearch)) return false;
         }
         return true;
       });
 
-      // Mantém a ordenação escolhida pelo usuário se houver alguma ativa
       if (sortState.column) {
         applySort();
       }
@@ -1062,6 +1061,7 @@
 
     function resetFilters() {
       document.getElementById("filter-projeto").value = "";
+      document.getElementById("filter-fase").value = "";
       document.getElementById("filter-status").value = "";
       document.getElementById("filter-regional").value = "";
       document.getElementById("filter-escalonamento").value = "";
@@ -1125,7 +1125,7 @@
           const tsA = parseBrazilianDate(a["Data Execução"]);
           const tsB = parseBrazilianDate(b["Data Execução"]);
           if (tsA === null && tsB === null) return 0;
-          if (tsA === null) return 1; // Sem data sempre vai para o final
+          if (tsA === null) return 1;
           if (tsB === null) return -1;
           return (tsA - tsB) * mult;
         }
@@ -1142,8 +1142,8 @@
 
         switch (column) {
           case 'projeto':
-            valA = `${a["Projeto"] || ""} ${a["Data Criação"] || ""}`;
-            valB = `${b["Projeto"] || ""} ${b["Data Criação"] || ""}`;
+            valA = `${a["Projeto"] || ""} ${a["FASE"] || ""} ${a["Data Criação"] || ""}`;
+            valB = `${b["Projeto"] || ""} ${b["FASE"] || ""} ${b["Data Criação"] || ""}`;
             break;
           case 'regional':
             valA = a["Regional"] || "";
@@ -1241,9 +1241,7 @@
     function updateCharts() {
       const totalFiltered = filteredData.length;
 
-      // -----------------------------------------------------------------------
-      // 1. GRÁFICO POR REGIONAL (EMPILHADO: EXECUTADAS VERDE X PENDENTES AMARELO EM QTDE)
-      // -----------------------------------------------------------------------
+      // 1. GRÁFICO POR REGIONAL
       const regStats = {};
       filteredData.forEach(r => {
         const reg = r["Regional"] || "N/I";
@@ -1323,9 +1321,7 @@
         }
       });
 
-      // -----------------------------------------------------------------------
-      // 2. GRÁFICO STATUS DE EXECUÇÃO (Pizza/Rosca: SOMENTE %)
-      // -----------------------------------------------------------------------
+      // 2. GRÁFICO STATUS DE EXECUÇÃO
       const statMap = {};
       filteredData.forEach(r => {
         const st = r["Status Execução"] || "Não Definido";
@@ -1365,9 +1361,7 @@
         }
       });
 
-      // -----------------------------------------------------------------------
       // 3. REPROGRAMAÇÕES POR ÁREA
-      // -----------------------------------------------------------------------
       const reprogAreaMap = {};
       let totalReprogCount = 0;
 
@@ -1426,9 +1420,7 @@
         }
       });
 
-      // -----------------------------------------------------------------------
-      // 4. GRÁFICO EVOLUTIVO DIARIZADO (COM RÓTULOS DE DADOS)
-      // -----------------------------------------------------------------------
+      // 4. GRÁFICO EVOLUTIVO DIARIZADO
       const concluidaDiaMap = {};
       const progDiaMap = {};
       const cancelDiaMap = {};
@@ -1463,7 +1455,6 @@
       const progDiaVals = allDates.map(d => progDiaMap[d] || 0);
       const cancelDiaVals = allDates.map(d => cancelDiaMap[d] || 0);
 
-      // Soma APENAS o que está efetivamente Concluído
       let acc = 0;
       const realizadoAcumulado = concluidaDiaVals.map(v => {
         acc += v;
@@ -1515,9 +1506,7 @@
             tension: 0,
             yAxisID: "y",
             order: 2,
-            datalabels: {
-              display: false
-            }
+            datalabels: { display: false }
           },
           {
             type: "bar",
@@ -1642,12 +1631,18 @@
         const escLabel = getEscalonamentoLabel(row);
         const repCount = parseInt(row["Reprogramação"]) || 0;
         const escBadge = getEscalonamentoBadge(escLabel, repCount);
+        const faseBadge = row["FASE"]
+          ? `<span class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-200">${row["FASE"]}</span>`
+          : "";
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
             <td class="py-3.5 px-4">
-              <div class="font-bold text-slate-800">${row["Projeto"]}</div>
-              <div class="text-[11px] text-slate-400">${row["Data Criação"] || "Sem data criação"}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-slate-800">${row["Projeto"]}</span>
+                ${faseBadge}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${row["Data Criação"] || "Sem data criação"}</div>
             </td>
             <td class="py-3.5 px-4 font-semibold text-slate-700">
               ${row["Regional"] || "-"}
@@ -1719,10 +1714,11 @@
       if (!item) return;
       currentEditingItem = item;
 
-      document.getElementById("modal-title").innerText = `${item["Projeto"]} • ${item["Site"] || "Site N/I"}`;
+      const faseTxt = item["FASE"] ? ` [${item["FASE"]}]` : "";
+      document.getElementById("modal-title").innerText = `${item["Projeto"]}${faseTxt} • ${item["Site"] || "Site N/I"}`;
       document.getElementById("modal-subtitle").innerText = `O.S. PRISMA: ${item["Número OS"] || "-"} • SGM: ${item["SGM"] || "-"}`;
 
-      document.getElementById("m-data-criacao").innerText = item["Data Criação"] || "-";
+      document.getElementById("m-data-criacao").innerText = `${item["Data Criação"] || "-"}${item["FASE"] ? " • " + item["FASE"] : ""}`;
       document.getElementById("m-regional").innerText = `${item["Regional"] || "-"} (${item["Unidade Negócio"] || "-"})`;
       document.getElementById("m-estado-os").innerText = item["Denominação Estado OS"] || "-";
       document.getElementById("m-valor").innerText = formatBRL(item["Valor Materiais Externos"]);
