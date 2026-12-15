@@ -144,7 +144,7 @@
       <p class="text-[11px] text-slate-500 mt-2">Com alteração de data</p>
     </div>
 
-    <!-- Em Andamento / Programadas -->
+    <!-- Em Andamento (Somente Status Execução "Em Andamento") -->
     <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow">
       <div class="flex justify-between items-start">
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">EM ANDAMENTO</span>
@@ -154,7 +154,7 @@
         <span id="kpi-andamento" class="text-3xl font-extrabold text-amber-600">0</span>
         <span id="kpi-andamento-pct" class="text-[11px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md border border-amber-200">0%</span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Em campo ou programadas</p>
+      <p class="text-[11px] text-slate-400 mt-2">Execução em campo ativa</p>
     </div>
 
     <!-- Concluídas -->
@@ -198,7 +198,7 @@
 
   <!-- 2. BARRA DE FILTROS -->
   <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow mb-6 no-print">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3 items-end">
       <div>
         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PROJETO</label>
         <select id="filter-projeto" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
@@ -218,6 +218,36 @@
         <select id="filter-status" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
           <option value="">Todos os Status</option>
         </select>
+      </div>
+
+      <!-- NOVO FILTRO: PROGRAMAÇÃO (MÚLTIPLA ESCOLHA) -->
+      <div class="relative" id="prog-dropdown-wrapper">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PROGRAMAÇÃO</label>
+        <button type="button" onclick="toggleProgDropdown()" id="btn-filter-prog" class="w-full flex items-center justify-between text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500 cursor-pointer">
+          <span id="filter-prog-label" class="truncate">Todas</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1"></i>
+        </button>
+
+        <div id="prog-dropdown-menu" class="hidden absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-2 space-y-1">
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700 select-none">
+            <input type="checkbox" value="Hoje" onchange="onProgCheckboxChange()" class="prog-checkbox w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Hoje
+            </span>
+          </label>
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700 select-none">
+            <input type="checkbox" value="Atrasada" onchange="onProgCheckboxChange()" class="prog-checkbox w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Atrasada
+            </span>
+          </label>
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700 select-none">
+            <input type="checkbox" value="Futura" onchange="onProgCheckboxChange()" class="prog-checkbox w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span> Futura
+            </span>
+          </label>
+        </div>
       </div>
 
       <div>
@@ -573,6 +603,69 @@
     };
 
     // =========================================================================
+    // CONTROLE DO DROPDOWN MÚLTIPLA ESCOLHA DE PROGRAMAÇÃO
+    // =========================================================================
+    function toggleProgDropdown() {
+      const menu = document.getElementById("prog-dropdown-menu");
+      if (menu) menu.classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("prog-dropdown-wrapper");
+      const menu = document.getElementById("prog-dropdown-menu");
+      if (wrapper && menu && !wrapper.contains(e.target)) {
+        menu.classList.add("hidden");
+      }
+    });
+
+    function getSelectedProgramacaoFilters() {
+      return Array.from(document.querySelectorAll(".prog-checkbox:checked")).map(cb => cb.value);
+    }
+
+    function onProgCheckboxChange() {
+      const selected = getSelectedProgramacaoFilters();
+      const labelEl = document.getElementById("filter-prog-label");
+      if (labelEl) {
+        if (selected.length === 0) {
+          labelEl.innerText = "Todas";
+          labelEl.className = "truncate text-slate-700";
+        } else {
+          labelEl.innerText = selected.join(", ");
+          labelEl.className = "truncate text-indigo-700 font-bold";
+        }
+      }
+      applyFilters();
+    }
+
+    function getProgramacaoStatus(row) {
+      const st = (row["Status Execução"] || "").toLowerCase();
+      // Demandas já concluídas ou canceladas não entram na classificação de programação pendente
+      if (st.includes("conclu") || st.includes("cancelad")) return null;
+
+      const progStr = (row["Data Programação"] || "").trim();
+      if (!progStr || !progStr.includes("/")) return null;
+
+      const datePart = progStr.split(" ")[0].trim();
+      const parts = datePart.split("/").map(Number);
+      if (parts.length < 2) return null;
+
+      const d = parts[0];
+      const m = parts[1];
+      const y = parts[2] || new Date().getFullYear();
+      if (!d || !m || !y) return null;
+
+      const progDate = new Date(y, m - 1, d);
+      progDate.setHours(0, 0, 0, 0);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (progDate.getTime() === today.getTime()) return "Hoje";
+      if (progDate.getTime() < today.getTime()) return "Atrasada";
+      return "Futura";
+    }
+
+    // =========================================================================
     // CONTROLE DE VISIBILIDADE DE VALORES (OCULTO POR PADRÃO)
     // =========================================================================
     function isValuesVisible() {
@@ -702,9 +795,11 @@
         const fProj = document.getElementById("filter-projeto").value || "Todos os Projetos";
         const fFase = document.getElementById("filter-fase").value || "Todas as Fases";
         const fStat = document.getElementById("filter-status").value || "Todos os Status";
+        const fProgSel = getSelectedProgramacaoFilters();
+        const fProgTxt = fProgSel.length > 0 ? fProgSel.join(", ") : "Todas";
         const fReg  = document.getElementById("filter-regional").value || "Todas as Regionais";
         const dataEmissao = new Date().toLocaleString("pt-BR");
-        subCell.value = `Emissão: ${dataEmissao}   |   Filtros Ativos -> Projeto: ${fProj}  •  Fase: ${fFase}  •  Status: ${fStat}  •  Regional: ${fReg}`;
+        subCell.value = `Emissão: ${dataEmissao}   |   Filtros Ativos -> Projeto: ${fProj}  •  Fase: ${fFase}  •  Status: ${fStat}  •  Prog.: ${fProgTxt}  •  Regional: ${fReg}`;
         subCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE2E8F0" } };
         subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
         subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
@@ -721,7 +816,7 @@
         const kpiCards = [
           { colStart: "B", colEnd: "C", label: "TOTAL DEMANDAS", val: total, bg: "FFF8FAFC", border: "FFCBD5E1", txtColor: "FF0F172A" },
           { colStart: "D", colEnd: "E", label: "REPROGRAMADAS", val: `${reprog} (${document.getElementById("kpi-reprog-pct").innerText})`, bg: "FFFFF1F2", border: "FFFDA4AF", txtColor: "FFE11D48" },
-          { colStart: "F", colEnd: "G", label: "EM ANDAMENTO / PROG.", val: `${andamento} (${document.getElementById("kpi-andamento-pct").innerText})`, bg: "FFFFFBEB", border: "FFFCD34D", txtColor: "FFD97706" },
+          { colStart: "F", colEnd: "G", label: "EM ANDAMENTO", val: `${andamento} (${document.getElementById("kpi-andamento-pct").innerText})`, bg: "FFFFFBEB", border: "FFFCD34D", txtColor: "FFD97706" },
           { colStart: "I", colEnd: "J", label: "CONCLUÍDAS", val: `${concluidas} (${document.getElementById("kpi-concluidas-pct").innerText})`, bg: "FFECFDF5", border: "FF6EE7B7", txtColor: "FF059669" },
           { colStart: "K", colEnd: "L", label: "APROVAÇÃO / ANÁLISE", val: aprovacao, bg: "FFEFF6FF", border: "FF93C5FD", txtColor: "FF2563EB" },
           { colStart: "M", colEnd: "N", label: "TOTAL FAT-B", val: fatB, bg: "FFEEF2FF", border: "FFA5B4FC", txtColor: "FF4F46E5" }
@@ -1041,6 +1136,7 @@
       const fProj = document.getElementById("filter-projeto").value;
       const fFase = document.getElementById("filter-fase").value;
       const fStat = document.getElementById("filter-status").value;
+      const fProgList = getSelectedProgramacaoFilters();
       const fReg  = document.getElementById("filter-regional").value;
       const fEsc  = document.getElementById("filter-escalonamento").value;
       const fSearch = document.getElementById("filter-search").value.toLowerCase().trim();
@@ -1050,6 +1146,11 @@
         if (fFase && (row["FASE"] || "") !== fFase) return false;
         if (fStat && row["Status Execução"] !== fStat) return false;
         if (fReg && row["Regional"] !== fReg) return false;
+
+        if (fProgList.length > 0) {
+          const progStatus = getProgramacaoStatus(row);
+          if (!progStatus || !fProgList.includes(progStatus)) return false;
+        }
 
         const esc = getEscalonamentoLabel(row);
         if (fEsc === "SEM_ESCALONAMENTO" && esc !== "Normal") return false;
@@ -1078,6 +1179,14 @@
       document.getElementById("filter-regional").value = "";
       document.getElementById("filter-escalonamento").value = "";
       document.getElementById("filter-search").value = "";
+
+      document.querySelectorAll(".prog-checkbox").forEach(cb => cb.checked = false);
+      const labelEl = document.getElementById("filter-prog-label");
+      if (labelEl) {
+        labelEl.innerText = "Todas";
+        labelEl.className = "truncate text-slate-700";
+      }
+
       applyFilters();
     }
 
@@ -1228,7 +1337,7 @@
 
         const st = (r["Status Execução"] || "").toLowerCase();
         if (st.includes("conclu")) concluidas++;
-        else if (st.includes("andamento") || st.includes("programad")) andamento++;
+        else if (st.includes("andamento")) andamento++;
         else if (st.includes("cancelad")) canceladas++;
         else aprovacao++;
 
