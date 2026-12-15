@@ -220,7 +220,7 @@
         </select>
       </div>
 
-      <!-- NOVO FILTRO: PROGRAMAÇÃO (MÚLTIPLA ESCOLHA) -->
+      <!-- FILTRO: PROGRAMAÇÃO (MÚLTIPLA ESCOLHA) -->
       <div class="relative" id="prog-dropdown-wrapper">
         <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PROGRAMAÇÃO</label>
         <button type="button" onclick="toggleProgDropdown()" id="btn-filter-prog" class="w-full flex items-center justify-between text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500 cursor-pointer">
@@ -288,18 +288,20 @@
     </div>
   </div>
 
-  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: PLANEJADO X REALIZADO (2/3) + PROGRESSO POR REGIONAL / CN (1/3) -->
+  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: GRÁFICO EVOLUTIVO DIARIZADO (2/3) + PROGRESSO POR REGIONAL / CN (1/3) -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6 items-stretch">
     
-    <!-- Gráfico Evolutivo: Planejado x Realizado + Executados Diários (2/3) -->
+    <!-- Gráfico Evolutivo Diarizado • Execução, Produção & Meta (2/3) -->
     <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
-        <div class="flex items-center gap-2">
-          <h2 class="text-sm font-extrabold text-slate-800">Planejado x Realizado</h2>
-          <span class="text-xs text-slate-400">• demandas acumuladas e execução diária</span>
-        </div>
-        <div id="timeline-summary" class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
-          Até hoje: <strong class="text-slate-900">0</strong> executadas de <strong class="text-slate-900">0</strong> previstas
+      <div class="flex items-start gap-2.5 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+            GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO &amp; META
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            Acompanhamento acumulado de execuções concluídas, volume diário e curva de meta linear
+          </p>
         </div>
       </div>
       <div class="flex-1 min-h-[340px] relative">
@@ -639,7 +641,6 @@
 
     function getProgramacaoStatus(row) {
       const st = (row["Status Execução"] || "").toLowerCase();
-      // Demandas já concluídas ou canceladas não entram na classificação de programação pendente
       if (st.includes("conclu") || st.includes("cancelad")) return null;
 
       const progStr = (row["Data Programação"] || "").trim();
@@ -868,9 +869,9 @@
           return tempCanvas.toDataURL("image/png");
         }
 
-        // Linha 8: Evolutivo Planejado x Realizado (B8:N21)
+        // Linha 8: Evolutivo Diarizado • Execução, Produção & Meta (B8:N21)
         wsDash.mergeCells("B8:N8");
-        wsDash.getCell("B8").value = "EVOLUTIVO • PLANEJADO X REALIZADO & EXECUTADAS DIÁRIAS";
+        wsDash.getCell("B8").value = "GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO & META";
         styleSectionHeader(wsDash.getCell("B8"));
         wsDash.getRow(8).height = 22;
 
@@ -1575,10 +1576,12 @@
         }
       });
 
-      // 4. GRÁFICO EVOLUTIVO: PLANEJADO X REALIZADO (LINHA AZUL) + COLUNA VERDE DIÁRIA (MESMO EIXO)
-      const concluidaDiaMap = {};
-      const planejadoDiaMap = {};
+      // 4. GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO & META
+      const execDiaMap = {};
+      const progAndDiaMap = {};
+      const cancDiaMap = {};
       const allDatesMap = new Map();
+      let totalAlvoMeta = 0;
 
       const normalizeDate = (str) => {
         if (!str || !str.includes("/")) return null;
@@ -1590,101 +1593,102 @@
         const y = parts[2] || new Date().getFullYear();
         if (!d || !m || !y) return null;
         const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const label = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+        // Formato D/M/AAAA igual ao eixo X da imagem (ex: 30/11/2026, 1/12/2026)
+        const label = `${d}/${m}/${y}`;
         return { iso, label, dateObj: new Date(y, m - 1, d) };
       };
-
-      const today = new Date();
-      today.setHours(23, 59, 59, 999);
 
       filteredData.forEach(r => {
         const st = (r["Status Execução"] || "").toLowerCase();
         const dpNorm = normalizeDate(r["Data Programação"]);
         const deNorm = normalizeDate(r["Data Execução"]);
+        const dcNorm = normalizeDate(r["Data Criação"]);
 
-        const planDate = dpNorm || deNorm;
-        if (planDate && !st.includes("cancelad")) {
-          allDatesMap.set(planDate.iso, planDate);
-          planejadoDiaMap[planDate.iso] = (planejadoDiaMap[planDate.iso] || 0) + 1;
+        if (!st.includes("cancelad")) {
+          totalAlvoMeta += 1;
         }
 
-        if (deNorm && st.includes("conclu")) {
-          allDatesMap.set(deNorm.iso, deNorm);
-          concluidaDiaMap[deNorm.iso] = (concluidaDiaMap[deNorm.iso] || 0) + 1;
+        if (st.includes("conclu")) {
+          const dt = deNorm || dpNorm || dcNorm;
+          if (dt) {
+            allDatesMap.set(dt.iso, dt);
+            execDiaMap[dt.iso] = (execDiaMap[dt.iso] || 0) + 1;
+          }
+        } else if (st.includes("cancelad")) {
+          const dt = deNorm || dpNorm || dcNorm;
+          if (dt) {
+            allDatesMap.set(dt.iso, dt);
+            cancDiaMap[dt.iso] = (cancDiaMap[dt.iso] || 0) + 1;
+          }
+        } else if (st.includes("programad") || st.includes("andamento") || dpNorm) {
+          const dt = dpNorm || deNorm;
+          if (dt) {
+            allDatesMap.set(dt.iso, dt);
+            progAndDiaMap[dt.iso] = (progAndDiaMap[dt.iso] || 0) + 1;
+          }
         }
       });
 
       const sortedDates = [...allDatesMap.values()].sort((a, b) => a.dateObj - b.dateObj);
+      const labelsDiarios = sortedDates.map(dt => dt.label);
 
-      let lastRealizedIdx = -1;
-      sortedDates.forEach((dtObj, idx) => {
-        if (dtObj.dateObj <= today || (concluidaDiaMap[dtObj.iso] || 0) > 0) {
-          lastRealizedIdx = idx;
-        }
-      });
-
-      const concluidaDiaVals = sortedDates.map(dt => concluidaDiaMap[dt.iso] || 0);
-      const planejadoDiaVals = sortedDates.map(dt => planejadoDiaMap[dt.iso] || 0);
+      const execDiaVals = sortedDates.map(dt => execDiaMap[dt.iso] || 0);
+      const progAndDiaVals = sortedDates.map(dt => progAndDiaMap[dt.iso] || 0);
+      const cancDiaVals = sortedDates.map(dt => cancDiaMap[dt.iso] || 0);
 
       let accRealizado = 0;
-      const realizadoAcumulado = sortedDates.map((dt, idx) => {
-        accRealizado += concluidaDiaVals[idx];
-        return idx <= lastRealizedIdx ? accRealizado : null;
+      const realizadoAcumulado = sortedDates.map((_, idx) => {
+        accRealizado += execDiaVals[idx];
+        return accRealizado;
       });
 
-      let accPlanejado = 0;
-      let previstasAteHoje = 0;
-      const planejadoAcumulado = sortedDates.map((dt, idx) => {
-        accPlanejado += planejadoDiaVals[idx];
-        if (idx <= lastRealizedIdx) {
-          previstasAteHoje = accPlanejado;
-        }
-        return accPlanejado;
+      const nDias = sortedDates.length;
+      const metaLinearAcumulada = sortedDates.map((_, idx) => {
+        if (nDias === 0) return 0;
+        const val = (totalAlvoMeta * (idx + 1)) / nDias;
+        return Math.round(val * 10) / 10;
       });
 
-      const summaryEl = document.getElementById("timeline-summary");
-      if (summaryEl) {
-        summaryEl.innerHTML = `Até hoje: <strong class="text-slate-900 font-extrabold">${accRealizado}</strong> executadas de <strong class="text-slate-900 font-extrabold">${previstasAteHoje}</strong> previstas`;
-      }
-
-      const shortLabels = sortedDates.map(dt => dt.label.slice(0, 5));
+      const maxAcumulado = Math.max(...realizadoAcumulado, ...metaLinearAcumulada, 10);
+      const maxDiario = Math.max(...execDiaVals, ...progAndDiaVals, ...cancDiaVals, 5);
 
       renderChart("chartTimeline", "bar", {
-        labels: shortLabels,
+        labels: labelsDiarios,
         datasets: [
           {
             type: "line",
-            label: "Realizado (Acumulado)",
+            label: "Realizado Acumulado",
             data: realizadoAcumulado,
-            stepped: "before",
-            borderColor: "#2563eb",
-            backgroundColor: "#2563eb",
+            borderColor: "#1d4ed8",
+            backgroundColor: "rgba(37, 99, 235, 0.12)",
             borderWidth: 2.5,
-            pointRadius: (ctx) => ctx.dataIndex === lastRealizedIdx ? 4 : 0,
+            tension: 0.25,
+            pointRadius: 3.5,
+            pointBackgroundColor: "#1d4ed8",
+            pointBorderColor: "#1d4ed8",
             pointHoverRadius: 5,
-            fill: false,
-            spanGaps: false,
+            fill: true,
             yAxisID: "y",
             order: 1,
             datalabels: {
-              display: (ctx) => ctx.dataIndex === lastRealizedIdx && ctx.dataset.data[ctx.dataIndex] !== null,
+              display: true,
               anchor: "end",
               align: "top",
               offset: 4,
-              color: "#1d4ed8",
-              font: { weight: "800", size: 11.5 },
+              color: "#1e3a8a",
+              font: { weight: "800", size: 10 },
               formatter: (val) => val
             }
           },
           {
             type: "line",
-            label: "Planejado (Programação)",
-            data: planejadoAcumulado,
-            stepped: "before",
-            borderColor: "#c026d3",
-            backgroundColor: "#c026d3",
+            label: "Meta Linear Acumulada",
+            data: metaLinearAcumulada,
+            borderColor: "#d97706",
+            backgroundColor: "rgba(217, 119, 6, 0.08)",
             borderWidth: 1.8,
             borderDash: [4, 4],
+            tension: 0,
             pointRadius: 0,
             pointHoverRadius: 4,
             fill: false,
@@ -1696,40 +1700,85 @@
           },
           {
             type: "bar",
-            label: "Executadas no dia",
-            data: concluidaDiaVals,
-            backgroundColor: "rgba(16, 185, 129, 0.85)",
+            label: "Executadas no Dia",
+            data: execDiaVals,
+            backgroundColor: "#10b981",
             hoverBackgroundColor: "#059669",
-            borderRadius: 4,
-            barPercentage: 0.45,
-            maxBarThickness: 26,
-            yAxisID: "y",
+            borderRadius: { topLeft: 4, topRight: 4 },
+            barPercentage: 0.75,
+            categoryPercentage: 0.55,
+            maxBarThickness: 28,
+            yAxisID: "y1",
             order: 3,
             datalabels: {
               display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
               anchor: "end",
               align: "top",
-              offset: 1,
+              offset: 2,
               color: "#059669",
-              font: { weight: "800", size: 10 },
+              font: { weight: "800", size: 9.5 },
+              formatter: (val) => val > 0 ? val : ""
+            }
+          },
+          {
+            type: "bar",
+            label: "Programadas / Andamento",
+            data: progAndDiaVals,
+            backgroundColor: "#06b6d4",
+            hoverBackgroundColor: "#0891b2",
+            borderRadius: { topLeft: 4, topRight: 4 },
+            barPercentage: 0.75,
+            categoryPercentage: 0.55,
+            maxBarThickness: 28,
+            yAxisID: "y1",
+            order: 4,
+            datalabels: {
+              display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
+              anchor: "end",
+              align: "top",
+              offset: 2,
+              color: "#0891b2",
+              font: { weight: "800", size: 9.5 },
+              formatter: (val) => val > 0 ? val : ""
+            }
+          },
+          {
+            type: "bar",
+            label: "Canceladas no Dia",
+            data: cancDiaVals,
+            backgroundColor: "#f43f5e",
+            hoverBackgroundColor: "#e11d48",
+            borderRadius: { topLeft: 4, topRight: 4 },
+            barPercentage: 0.75,
+            categoryPercentage: 0.55,
+            maxBarThickness: 28,
+            yAxisID: "y1",
+            order: 5,
+            datalabels: {
+              display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
+              anchor: "end",
+              align: "top",
+              offset: 2,
+              color: "#e11d48",
+              font: { weight: "800", size: 9.5 },
               formatter: (val) => val > 0 ? val : ""
             }
           }
         ]
       }, {
         interaction: { mode: "index", intersect: false },
-        layout: { padding: { top: 22, right: 12 } },
+        layout: { padding: { top: 8, right: 6, left: 4 } },
         plugins: {
           legend: {
-            position: "bottom",
-            align: "start",
+            position: "top",
+            align: "center",
             labels: {
               usePointStyle: false,
-              boxWidth: 16,
-              boxHeight: 3,
-              font: { size: 11, weight: "600" },
-              color: "#475569",
-              padding: 16
+              boxWidth: 12,
+              boxHeight: 10,
+              font: { size: 10.5, weight: "600" },
+              color: "#334155",
+              padding: 14
             }
           },
           tooltip: {
@@ -1741,13 +1790,13 @@
         scales: {
           x: {
             grid: { display: false },
-            border: { color: "#cbd5e1" },
+            border: { color: "#e2e8f0" },
             ticks: {
-              font: { size: 10, weight: "600" },
-              color: "#64748b",
+              font: { size: 9.5, weight: "600" },
+              color: "#475569",
               maxRotation: 0,
               autoSkip: true,
-              maxTicksLimit: 12
+              maxTicksLimit: 10
             }
           },
           y: {
@@ -1755,10 +1804,32 @@
             display: true,
             position: "left",
             beginAtZero: true,
-            grace: "15%",
-            border: { display: true, color: "#cbd5e1" },
-            ticks: { color: "#64748b", font: { size: 10, weight: "600" }, precision: 0 },
+            suggestedMax: Math.ceil(maxAcumulado * 1.15),
+            title: {
+              display: true,
+              text: "Acumulado (OS)",
+              color: "#2563eb",
+              font: { size: 10, weight: "700" }
+            },
+            border: { display: false },
+            ticks: { color: "#2563eb", font: { size: 9.5, weight: "700" }, precision: 0 },
             grid: { color: "#f1f5f9" }
+          },
+          y1: {
+            type: "linear",
+            display: true,
+            position: "right",
+            beginAtZero: true,
+            suggestedMax: Math.ceil(maxDiario * 1.25),
+            title: {
+              display: true,
+              text: "Volume Diário (OS)",
+              color: "#10b981",
+              font: { size: 10, weight: "700" }
+            },
+            border: { display: false },
+            ticks: { color: "#10b981", font: { size: 9.5, weight: "700" }, precision: 0 },
+            grid: { drawOnChartArea: false }
           }
         }
       });
