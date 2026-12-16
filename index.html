@@ -316,11 +316,11 @@
           <h2 class="text-sm font-extrabold text-slate-800">Progresso por Regional / CN</h2>
           <p class="text-[11px] text-slate-400 mt-0.5">Avanço de execução e acompanhamento de prazos</p>
         </div>
-        <span id="cn-total-badge" class="text-[10px] font-bold bg-purple-50 text-purple-700 px-2 py-0.5 rounded border border-purple-200">
+        <span id="cn-total-badge" class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
           0 regionais
         </span>
       </div>
-      <div id="cn-progress-list" class="space-y-3 flex-1 flex flex-col justify-between">
+      <div id="cn-progress-list" class="space-y-3.5 flex-1 flex flex-col justify-between">
         <!-- Preenchido dinamicamente via JS -->
       </div>
     </div>
@@ -687,7 +687,7 @@
     }
 
     // =========================================================================
-    // CARREGAMENTO E PARSE DO CSV
+    // CARREGAMENTO E PARSE DO CSV (COM NORMALIZAÇÃO DA COLUNA SITE)
     // =========================================================================
     function loadData(forceBust = false) {
       const url = forceBust ? `${CSV_URL}&t=${Date.now()}` : CSV_URL;
@@ -708,9 +708,14 @@
           rawData = results.data.map((row, idx) => {
             const clean = { _id: idx };
             Object.keys(row).forEach(k => {
-              const cleanKey = k.trim();
+              const cleanKey = k.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
               const cleanVal = (row[k] || "").toString().replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
               clean[cleanKey] = cleanVal;
+
+              // Garante mapeamento resiliente da coluna Site (independente de maiúsculas/espaços)
+              if (cleanKey.toLowerCase() === "site" && cleanVal) {
+                clean["Site"] = cleanVal;
+              }
             });
             if (clean["Projeto"]) {
               clean["Projeto"] = clean["Projeto"].replace(/^-\s*/, "");
@@ -1361,24 +1366,12 @@
     }
 
     // =========================================================================
-    // PAINEL PROGRESSO POR REGIONAL / CN (TODOS OS DDDS VISÍVEIS SEM ROLAGEM)
+    // PAINEL PROGRESSO POR REGIONAL / CN (GRADIENTE VERDE & DESTAQUES EM AZUL)
     // =========================================================================
     function renderCNProgressPanel() {
       const container = document.getElementById("cn-progress-list");
       const badgeEl = document.getElementById("cn-total-badge");
       if (!container) return;
-
-      const today = new Date();
-      today.setHours(23, 59, 59, 999);
-
-      const parseDateObj = (str) => {
-        if (!str || !str.includes("/")) return null;
-        const parts = str.split(" ")[0].trim().split("/").map(Number);
-        if (parts.length < 2) return null;
-        const d = parts[0], m = parts[1], y = parts[2] || new Date().getFullYear();
-        if (!d || !m || !y) return null;
-        return new Date(y, m - 1, d);
-      };
 
       const extractQty = (r) => {
         const sgm = (r["SGM"] || "").trim();
@@ -1399,28 +1392,15 @@
 
         if (!cnMap[reg]) {
           cnMap[reg] = {
-            totalSites: 0,
-            doneSites: 0,
-            lateSites: 0,
             totalUnits: 0,
-            doneUnits: 0,
-            lateUnits: 0
+            doneUnits: 0
           };
         }
 
-        cnMap[reg].totalSites += 1;
         cnMap[reg].totalUnits += qty;
 
-        const isDone = st.includes("conclu");
-        if (isDone) {
-          cnMap[reg].doneSites += 1;
+        if (st.includes("conclu")) {
           cnMap[reg].doneUnits += qty;
-        } else {
-          const planDt = parseDateObj(r["Data Programação"] || r["Data Execução"]);
-          if (planDt && planDt < today) {
-            cnMap[reg].lateSites += 1;
-            cnMap[reg].lateUnits += qty;
-          }
         }
       });
 
@@ -1443,25 +1423,18 @@
         const pct = info.totalUnits > 0 ? ((info.doneUnits / info.totalUnits) * 100) : 0;
         const pctFmt = pct.toFixed(1).replace(".", ",") + "%";
 
-        const subtext = info.lateSites > 0
-          ? `<span class="text-rose-600 font-semibold">${info.doneSites}/${info.totalSites} sites concluídos • ${info.lateSites} ${info.lateSites === 1 ? "atrasado" : "atrasados"} (${info.lateUnits} ${unitLabel})</span>`
-          : `<span class="text-slate-400">${info.doneSites}/${info.totalSites} sites concluídos • nenhum atraso</span>`;
-
         return `
           <div>
-            <div class="flex items-baseline justify-between mb-1">
+            <div class="flex items-baseline justify-between mb-1.5">
               <span class="text-xs font-extrabold text-slate-800">${reg}</span>
               <div class="text-xs">
                 <strong class="font-extrabold text-slate-800">${info.doneUnits}</strong><span class="text-slate-400">/${info.totalUnits} ${unitLabel}</span>
                 <span class="text-slate-300 mx-1">•</span>
-                <span class="font-extrabold text-[#9333ea]">${pctFmt}</span>
+                <span class="font-extrabold text-blue-600">${pctFmt}</span>
               </div>
             </div>
-            <div class="w-full h-2 bg-purple-100 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-[#7e22ce] to-[#a855f7] rounded-full transition-all duration-500" style="width: ${Math.min(pct, 100)}%"></div>
-            </div>
-            <div class="text-[10.5px] leading-tight mt-1">
-              ${subtext}
+            <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-500" style="width: ${Math.min(pct, 100)}%"></div>
             </div>
           </div>
         `;
@@ -1854,6 +1827,7 @@
         const faseBadge = row["FASE"]
           ? `<span class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-200">${row["FASE"]}</span>`
           : "";
+        const siteVal = row["Site"] || "-";
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
@@ -1868,7 +1842,7 @@
               ${row["Regional"] || "-"}
             </td>
             <td class="py-3.5 px-4">
-              <div class="font-bold text-slate-800">${row["Site"] || "Sem Site"}</div>
+              <div class="font-bold text-slate-800">${siteVal}</div>
               <div class="flex items-center gap-1.5 mt-0.5">
                 ${row["Número OS"] ? `<span class="text-[10px] font-semibold bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded border border-sky-200">OS: ${row["Número OS"]}</span>` : ""}
                 ${row["SGM"] ? `<span class="text-[10px] font-medium text-slate-500">SGM: ${row["SGM"]}</span>` : ""}
