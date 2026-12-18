@@ -10,13 +10,11 @@
     const usuarioLogado = localStorage.getItem("usuario_logado");
     const perfilUsuario = (localStorage.getItem("perfil_usuario") || "").trim();
 
-    // Se não houver usuário logado, bloqueia e redireciona para a tela de Login
     if (!usuarioLogado) {
       alert("Acesso restrito. Por favor, faça login no portal PLIN-SPI.");
       window.location.replace("https://spi-tel.github.io/Login/");
     }
 
-    // (Opcional) Exibir o nome do usuário no cabeçalho do portal de Projetos Especiais
     window.addEventListener("DOMContentLoaded", () => {
       const elNome = document.getElementById("nome-usuario-portal");
       if (elNome && usuarioLogado) {
@@ -49,15 +47,13 @@
       font-family: 'JetBrains Mono', monospace;
     }
     .card-shadow {
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Estilos para impressão / Relatório PDF */
     @media print {
       body { background-color: #ffffff; padding: 0; }
       .no-print { display: none !important; }
@@ -65,183 +61,183 @@
     }
   </style>
 </head>
-<body class="p-4 md:p-6 max-w-[1600px] mx-auto">
+<body class="p-2 md:p-3 max-w-[1600px] mx-auto">
 
-  <!-- HEADER ESTILO PAINEL GERENCIAL -->
-  <header class="bg-[#0b1324] text-white rounded-2xl px-5 py-4 mb-6 shadow-lg flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 border border-slate-800">
+  <!-- HEADER COMPACTO -->
+  <header class="bg-[#0b1324] text-white rounded-xl px-4 py-2.5 mb-2.5 shadow-md flex flex-col xl:flex-row justify-between items-start xl:items-center gap-2.5 border border-slate-800">
     <!-- Lado Esquerdo -->
-    <div class="flex items-center gap-4">
-      <div class="bg-[#0ea5e9] text-white w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-md shadow-sky-500/20">
-        <i data-lucide="history" class="w-6 h-6"></i>
+    <div class="flex items-center gap-3">
+      <div class="bg-[#0ea5e9] text-white w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-sm shadow-sky-500/20">
+        <i data-lucide="history" class="w-5 h-5"></i>
       </div>
       <div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <h1 class="text-lg md:text-xl font-extrabold tracking-tight uppercase text-white">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base md:text-lg font-extrabold tracking-tight uppercase text-white leading-tight">
             CONTROLE DE PROJETOS ESPECIAIS
           </h1>
-          <span class="bg-[#0c2d48] text-[#38bdf8] border border-[#0284c7]/40 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
+          <span class="bg-[#0c2d48] text-[#38bdf8] border border-[#0284c7]/40 text-[10px] font-bold px-2 py-0.5 rounded">
             Google Sheets Live • Base Geral
           </span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">
           Contrato Vivo • Acompanhamento Gerencial de Execução • Programação & Escalonamento
         </p>
       </div>
     </div>
 
     <!-- Lado Direito -->
-    <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-between xl:justify-end no-print">
+    <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-between xl:justify-end no-print">
       <div class="text-right mr-1">
-        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 leading-none">
           ÚLTIMA SINCRONIZAÇÃO
         </span>
-        <span id="last-sync" class="font-mono-time text-sm font-bold text-white tracking-wider">
+        <span id="last-sync" class="font-mono-time text-xs font-bold text-white tracking-wider">
           --:--:--
         </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button onclick="loadData(true)" id="btn-sync" class="flex items-center gap-2 bg-[#109868] hover:bg-[#0d8259] text-white text-xs font-bold px-4 py-2.5 rounded-xl border border-white/80 shadow-sm transition cursor-pointer">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="loadData(true)" id="btn-sync" class="flex items-center gap-1.5 bg-[#109868] hover:bg-[#0d8259] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-white/70 shadow-sm transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar
         </button>
 
-        <button onclick="window.print()" class="flex items-center gap-2 bg-[#1e293b] hover:bg-[#334155] text-slate-100 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-700 transition cursor-pointer">
-          <i data-lucide="printer" class="w-4 h-4"></i> Relatório / PDF
+        <button onclick="window.print()" class="flex items-center gap-1.5 bg-[#1e293b] hover:bg-[#334155] text-slate-100 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Relatório / PDF
         </button>
 
-        <button onclick="exportDashboardExcel()" id="btn-export" class="flex items-center gap-2 bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar Excel
+        <button onclick="exportDashboardExcel()" id="btn-export" class="flex items-center gap-1.5 bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Exportar Excel
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 1. CARDS TOTALIZADORES (KPIs) -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
+  <!-- 1. CARDS TOTALIZADORES (KPIs) COMPACTOS -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-2.5">
     <!-- Total Demandas -->
-    <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow relative overflow-hidden">
+    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 card-shadow relative overflow-hidden">
       <div class="flex justify-between items-start">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TOTAL DEMANDAS</span>
-        <i data-lucide="zap" class="w-4 h-4 text-slate-400"></i>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">TOTAL DEMANDAS</span>
+        <i data-lucide="zap" class="w-3.5 h-3.5 text-slate-400"></i>
       </div>
-      <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-total" class="text-3xl font-extrabold text-slate-800">0</span>
-        <span class="text-[11px] font-semibold bg-rose-50 text-rose-600 px-2 py-0.5 rounded-md border border-rose-100">Base Geral</span>
+      <div class="flex items-baseline justify-between mt-1.5">
+        <span id="kpi-total" class="text-2xl font-extrabold text-slate-800 leading-none">0</span>
+        <span class="text-[10px] font-semibold bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded border border-rose-100">Base Geral</span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Registros filtrados na planilha</p>
+      <p class="text-[10px] text-slate-400 mt-1 truncate">Registros filtrados na planilha</p>
     </div>
 
-    <!-- Reprogramadas / Escalonadas -->
-    <div class="bg-white rounded-xl p-4 border-2 border-rose-200 card-shadow relative overflow-hidden bg-gradient-to-br from-white to-rose-50/40">
+    <!-- Reprogramadas -->
+    <div class="bg-white rounded-lg p-2.5 border-2 border-rose-200 card-shadow relative overflow-hidden bg-gradient-to-br from-white to-rose-50/40">
       <div class="flex justify-between items-start">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">REPROGRAMADAS</span>
-        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">REPROGRAMADAS</span>
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse mt-0.5"></span>
       </div>
-      <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-reprog" class="text-3xl font-extrabold text-rose-600">0</span>
-        <span id="kpi-reprog-pct" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">0%</span>
+      <div class="flex items-baseline justify-between mt-1.5">
+        <span id="kpi-reprog" class="text-2xl font-extrabold text-rose-600 leading-none">0</span>
+        <span id="kpi-reprog-pct" class="text-[10px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">0%</span>
       </div>
-      <p class="text-[11px] text-slate-500 mt-2">Com alteração de data</p>
+      <p class="text-[10px] text-slate-500 mt-1 truncate">Com alteração de data</p>
     </div>
 
-    <!-- Em Andamento (Somente Status Execução "Em Andamento") -->
-    <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow">
+    <!-- Em Andamento -->
+    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 card-shadow">
       <div class="flex justify-between items-start">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">EM ANDAMENTO</span>
-        <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">EM ANDAMENTO</span>
+        <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i>
       </div>
-      <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-andamento" class="text-3xl font-extrabold text-amber-600">0</span>
-        <span id="kpi-andamento-pct" class="text-[11px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md border border-amber-200">0%</span>
+      <div class="flex items-baseline justify-between mt-1.5">
+        <span id="kpi-andamento" class="text-2xl font-extrabold text-amber-600 leading-none">0</span>
+        <span id="kpi-andamento-pct" class="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded border border-amber-200">0%</span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Execução em campo ativa</p>
+      <p class="text-[10px] text-slate-400 mt-1 truncate">Execução em campo ativa</p>
     </div>
 
     <!-- Concluídas -->
-    <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow">
+    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 card-shadow">
       <div class="flex justify-between items-start">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">CONCLUÍDAS</span>
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">CONCLUÍDAS</span>
+        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
       </div>
-      <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-concluidas" class="text-3xl font-extrabold text-emerald-600">0</span>
-        <span id="kpi-concluidas-pct" class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200">0%</span>
+      <div class="flex items-baseline justify-between mt-1.5">
+        <span id="kpi-concluidas" class="text-2xl font-extrabold text-emerald-600 leading-none">0</span>
+        <span id="kpi-concluidas-pct" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200">0%</span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Execução finalizada</p>
+      <p class="text-[10px] text-slate-400 mt-1 truncate">Execução finalizada</p>
     </div>
 
     <!-- Em Aprovação / Análise -->
-    <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow">
+    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 card-shadow">
       <div class="flex justify-between items-start">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">APROVAÇÃO / ANÁLISE</span>
-        <i data-lucide="file-search" class="w-4 h-4 text-blue-500"></i>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">APROVAÇÃO / ANÁLISE</span>
+        <i data-lucide="file-search" class="w-3.5 h-3.5 text-blue-500"></i>
       </div>
-      <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-aprovacao" class="text-3xl font-extrabold text-blue-600">0</span>
-        <span id="kpi-canceladas" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">0 canc.</span>
+      <div class="flex items-baseline justify-between mt-1.5">
+        <span id="kpi-aprovacao" class="text-2xl font-extrabold text-blue-600 leading-none">0</span>
+        <span id="kpi-canceladas" class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">0 canc.</span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Aguardando liberação / SC / PC</p>
+      <p class="text-[10px] text-slate-400 mt-1 truncate">Aguardando liberação / SC / PC</p>
     </div>
 
-    <!-- FAT-B (Oculto por padrão) -->
-    <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow">
+    <!-- FAT-B -->
+    <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 card-shadow">
       <div class="flex justify-between items-start">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">FAT-B</span>
-        <i data-lucide="dollar-sign" class="w-4 h-4 text-indigo-500"></i>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">FAT-B</span>
+        <i data-lucide="dollar-sign" class="w-3.5 h-3.5 text-indigo-500"></i>
       </div>
-      <div class="flex items-baseline justify-between mt-3">
-        <span id="kpi-valor" class="text-lg xl:text-xl font-extrabold text-indigo-600 tracking-tight">R$ ••••••</span>
+      <div class="flex items-baseline justify-between mt-1.5">
+        <span id="kpi-valor" class="text-base xl:text-lg font-extrabold text-indigo-600 tracking-tight leading-none">R$ ••••••</span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">Valor total FAT-B filtrado</p>
+      <p class="text-[10px] text-slate-400 mt-2 truncate">Valor total FAT-B filtrado</p>
     </div>
   </div>
 
-  <!-- 2. BARRA DE FILTROS -->
-  <div class="bg-white rounded-xl p-4 border border-slate-200/80 card-shadow mb-6 no-print">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3 items-end">
+  <!-- 2. BARRA DE FILTROS COMPACTA -->
+  <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 card-shadow mb-2.5 no-print">
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end">
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PROJETO</label>
-        <select id="filter-projeto" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">PROJETO</label>
+        <select id="filter-projeto" onchange="applyFilters()" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500">
           <option value="">Todos os Projetos</option>
         </select>
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">FASE</label>
-        <select id="filter-fase" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">FASE</label>
+        <select id="filter-fase" onchange="applyFilters()" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500">
           <option value="">Todas as Fases</option>
         </select>
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">STATUS EXECUÇÃO</label>
-        <select id="filter-status" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">STATUS EXECUÇÃO</label>
+        <select id="filter-status" onchange="applyFilters()" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500">
           <option value="">Todos os Status</option>
         </select>
       </div>
 
       <!-- FILTRO: PROGRAMAÇÃO (MÚLTIPLA ESCOLHA) -->
       <div class="relative" id="prog-dropdown-wrapper">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PROGRAMAÇÃO</label>
-        <button type="button" onclick="toggleProgDropdown()" id="btn-filter-prog" class="w-full flex items-center justify-between text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500 cursor-pointer">
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">PROGRAMAÇÃO</label>
+        <button type="button" onclick="toggleProgDropdown()" id="btn-filter-prog" class="w-full flex items-center justify-between text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500 cursor-pointer">
           <span id="filter-prog-label" class="truncate">Todas</span>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1"></i>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 shrink-0 ml-1"></i>
         </button>
 
-        <div id="prog-dropdown-menu" class="hidden absolute left-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-2 space-y-1">
-          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700 select-none">
+        <div id="prog-dropdown-menu" class="hidden absolute left-0 mt-1 w-44 bg-white border border-slate-200 rounded-lg shadow-lg z-30 p-1.5 space-y-0.5">
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-[11px] font-medium text-slate-700 select-none">
             <input type="checkbox" value="Hoje" onchange="onProgCheckboxChange()" class="prog-checkbox w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
             <span class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-amber-500"></span> Hoje
             </span>
           </label>
-          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700 select-none">
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-[11px] font-medium text-slate-700 select-none">
             <input type="checkbox" value="Atrasada" onchange="onProgCheckboxChange()" class="prog-checkbox w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
             <span class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-rose-500"></span> Atrasada
             </span>
           </label>
-          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700 select-none">
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-[11px] font-medium text-slate-700 select-none">
             <input type="checkbox" value="Futura" onchange="onProgCheckboxChange()" class="prog-checkbox w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
             <span class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-sky-500"></span> Futura
@@ -251,15 +247,15 @@
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">REGIONAL</label>
-        <select id="filter-regional" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">REGIONAL</label>
+        <select id="filter-regional" onchange="applyFilters()" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500">
           <option value="">Todas as Regionais</option>
         </select>
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">ESCALONAMENTO</label>
-        <select id="filter-escalonamento" onchange="applyFilters()" class="w-full text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">ESCALONAMENTO</label>
+        <select id="filter-escalonamento" onchange="applyFilters()" class="w-full text-[11px] font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-indigo-500">
           <option value="">Todos os Níveis</option>
           <option value="Coordenador">Coordenador (1ª Reprog.)</option>
           <option value="Gerente">Gerente (2ª Reprog.)</option>
@@ -269,162 +265,162 @@
       </div>
 
       <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">BUSCA SITE / O.S. / SGM</label>
+        <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">BUSCA SITE / O.S. / SGM</label>
         <div class="relative">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="filter-search" onkeyup="applyFilters()" placeholder="Site, OS, SGM..." class="w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-2 focus:outline-none focus:border-indigo-500">
+          <i data-lucide="search" class="w-3 h-3 text-slate-400 absolute left-2.5 top-2"></i>
+          <input type="text" id="filter-search" onkeyup="applyFilters()" placeholder="Site, OS, SGM..." class="w-full text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-md pl-7 pr-2 py-1.5 focus:outline-none focus:border-indigo-500">
         </div>
       </div>
 
-      <div class="flex flex-col gap-1.5">
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-          <input type="checkbox" id="toggle-valores" onchange="toggleValuesVisibility()" class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-          <span class="text-[11px] font-bold text-slate-600">Visualizar Valores</span>
+      <div class="flex flex-col gap-1">
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-valores" onchange="toggleValuesVisibility()" class="w-3 h-3 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+          <span class="text-[10px] font-bold text-slate-600">Visualizar Valores</span>
         </label>
-        <button onclick="resetFilters()" class="w-full flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 px-3 rounded-lg border border-slate-200 transition cursor-pointer">
-          <i data-lucide="filter-x" class="w-3.5 h-3.5"></i> Limpar
+        <button onclick="resetFilters()" class="w-full flex items-center justify-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold py-1 px-2 rounded-md border border-slate-200 transition cursor-pointer">
+          <i data-lucide="filter-x" class="w-3 h-3"></i> Limpar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: GRÁFICO EVOLUTIVO DIARIZADO (2/3) + PROGRESSO POR REGIONAL / CN (1/3) -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6 items-stretch">
+  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: EVOLUTIVO (2/3) + PROGRESSO REGIONAL (1/3) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 mb-2.5 items-stretch">
     
-    <!-- Gráfico Evolutivo Diarizado • Execução, Produção & Meta (2/3) -->
-    <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
-      <div class="flex items-start gap-2.5 mb-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
+    <!-- Gráfico Evolutivo Diarizado (2/3) -->
+    <div class="lg:col-span-2 bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col justify-between">
+      <div class="flex items-start gap-2 mb-1.5">
+        <span class="w-2 h-2 rounded-full bg-blue-600 mt-1 shrink-0"></span>
         <div>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 leading-tight">
             GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO &amp; META
           </h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">
+          <p class="text-[10px] text-slate-400">
             Acompanhamento acumulado de execuções concluídas, volume diário e curva de meta linear
           </p>
         </div>
       </div>
-      <div class="flex-1 min-h-[340px] relative">
+      <div class="flex-1 min-h-[260px] max-h-[300px] relative">
         <canvas id="chartTimeline"></canvas>
       </div>
     </div>
 
-    <!-- Painel Progresso por Regional / CN (Sem barra de rolagem, exibe todos os DDDs) -->
-    <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col">
-      <div class="flex items-center justify-between mb-3.5">
+    <!-- Painel Progresso por Regional / CN -->
+    <div class="bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col">
+      <div class="flex items-center justify-between mb-2">
         <div>
-          <h2 class="text-sm font-extrabold text-slate-800">Progresso por Regional / CN</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Avanço de execução e acompanhamento de prazos</p>
+          <h2 class="text-xs font-extrabold text-slate-800 leading-tight">Progresso por Regional / CN</h2>
+          <p class="text-[10px] text-slate-400">Avanço de execução e acompanhamento de prazos</p>
         </div>
-        <span id="cn-total-badge" class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
+        <span id="cn-total-badge" class="text-[9px] font-bold bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-200">
           0 regionais
         </span>
       </div>
-      <div id="cn-progress-list" class="space-y-3.5 flex-1 flex flex-col justify-between">
+      <div id="cn-progress-list" class="space-y-2 flex-1 flex flex-col justify-between">
         <!-- Preenchido dinamicamente via JS -->
       </div>
     </div>
 
   </div>
 
-  <!-- 4. LINHA INFERIOR DE GRÁFICOS: STATUS DE EXECUÇÃO (1/2) + REPROGRAMAÇÕES POR ÁREA (1/2) -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+  <!-- 4. LINHA INFERIOR DE GRÁFICOS -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 mb-2.5">
     <!-- Status de Execução -->
-    <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+    <div class="bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col justify-between">
       <div>
-        <div class="flex items-center gap-2">
-          <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">STATUS DE EXECUÇÃO</h2>
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">STATUS DE EXECUÇÃO</h2>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Concluída, Em andamento, Aprovação e Análise</p>
+        <p class="text-[10px] text-slate-400">Concluída, Em andamento, Aprovação e Análise</p>
       </div>
-      <div class="h-64 mt-4 relative flex items-center justify-center">
+      <div class="h-48 mt-2 relative flex items-center justify-center">
         <canvas id="chartStatus"></canvas>
       </div>
-      <p class="text-[11px] text-center text-slate-400 mt-3 pt-2 border-t border-slate-100">Distribuição percentual por status</p>
+      <p class="text-[10px] text-center text-slate-400 mt-1.5 pt-1.5 border-t border-slate-100">Distribuição percentual por status</p>
     </div>
 
     <!-- Reprogramações por Área -->
-    <div class="bg-white rounded-xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+    <div class="bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col justify-between">
       <div>
-        <div class="flex items-center gap-2">
-          <i data-lucide="history" class="w-4 h-4 text-rose-600"></i>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">REPROGRAMAÇÕES POR ÁREA</h2>
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="history" class="w-3.5 h-3.5 text-rose-600"></i>
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">REPROGRAMAÇÕES POR ÁREA</h2>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Ordenado por volume • Ocorrências por regional</p>
+        <p class="text-[10px] text-slate-400">Ordenado por volume • Ocorrências por regional</p>
       </div>
-      <div class="h-64 mt-4 relative">
+      <div class="h-48 mt-2 relative">
         <canvas id="chartReprogArea"></canvas>
       </div>
-      <p class="text-[11px] text-center text-slate-400 mt-3 pt-2 border-t border-slate-100">Controle de alterações de cronograma por área</p>
+      <p class="text-[10px] text-center text-slate-400 mt-1.5 pt-1.5 border-t border-slate-100">Controle de alterações de cronograma por área</p>
     </div>
   </div>
 
-  <!-- 5. BASE DE DETALHAMENTO -->
-  <div class="bg-white rounded-xl border border-slate-200/80 card-shadow overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+  <!-- 5. BASE DE DETALHAMENTO COMPACTA -->
+  <div class="bg-white rounded-lg border border-slate-200/80 card-shadow overflow-hidden">
+    <div class="px-3.5 py-2.5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5">
       <div>
-        <div class="flex items-center gap-2">
-          <i data-lucide="table-properties" class="w-4 h-4 text-indigo-600"></i>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">BASE DETALHADA DE PROJETOS ESPECIAIS (GOOGLE SHEETS)</h2>
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="table-properties" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">BASE DETALHADA DE PROJETOS ESPECIAIS (GOOGLE SHEETS)</h2>
         </div>
-        <p class="text-[11px] text-slate-400 mt-0.5">Clique no título de qualquer coluna para ordenar • Clique em <strong>Ação</strong> para visualizar ou editar</p>
+        <p class="text-[10px] text-slate-400">Clique no título de qualquer coluna para ordenar • Clique em <strong>Ação</strong> para visualizar ou editar</p>
       </div>
-      <span id="table-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+      <span id="table-count" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
         Exibindo 0 registros
       </span>
     </div>
 
-    <div class="overflow-x-auto max-h-[600px]">
+    <div class="overflow-x-auto max-h-[550px]">
       <table class="w-full text-left border-collapse">
         <thead class="bg-slate-800 text-white sticky top-0 z-10 select-none">
           <tr>
-            <th onclick="sortByColumn('projeto')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('projeto')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>PROJETO / FASE / CRIAÇÃO</span>
-                <span id="sort-icon-projeto" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-projeto" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th onclick="sortByColumn('regional')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('regional')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>REGIONAL</span>
-                <span id="sort-icon-regional" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-regional" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th onclick="sortByColumn('site')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('site')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>SITE / O.S. / SGM</span>
-                <span id="sort-icon-site" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-site" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th onclick="sortByColumn('dataExecucao')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('dataExecucao')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>PROG. / EXECUÇÃO</span>
-                <span id="sort-icon-dataExecucao" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-dataExecucao" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th onclick="sortByColumn('status')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('status')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>STATUS EXECUÇÃO</span>
-                <span id="sort-icon-status" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-status" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th onclick="sortByColumn('suprimentos')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('suprimentos')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>SUPRIMENTOS (SC/PC)</span>
-                <span id="sort-icon-suprimentos" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-suprimentos" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th onclick="sortByColumn('reprogramacao')" class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
-              <div class="flex items-center gap-1.5">
+            <th onclick="sortByColumn('reprogramacao')" class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-700 transition">
+              <div class="flex items-center gap-1">
                 <span>REPROG. / ESCALONAMENTO</span>
-                <span id="sort-icon-reprogramacao" class="text-slate-400 text-[10px]">⇅</span>
+                <span id="sort-icon-reprogramacao" class="text-slate-400 text-[9px]">⇅</span>
               </div>
             </th>
-            <th class="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-center no-print">AÇÃO</th>
+            <th class="py-2 px-3 text-[10px] font-bold uppercase tracking-wider text-center no-print">AÇÃO</th>
           </tr>
         </thead>
-        <tbody id="table-body" class="divide-y divide-slate-100 text-xs">
+        <tbody id="table-body" class="divide-y divide-slate-100 text-[11px]">
           <!-- Linhas preenchidas via JS -->
         </tbody>
       </table>
@@ -436,89 +432,87 @@
     <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden border border-slate-200 my-8">
       
       <!-- Modal Header Escuro -->
-      <div class="bg-[#111827] text-white px-6 py-4 flex justify-between items-center">
+      <div class="bg-[#111827] text-white px-5 py-3 flex justify-between items-center">
         <div class="flex items-center gap-3">
-          <div class="bg-indigo-600/30 border border-indigo-500/40 p-2 rounded-lg text-indigo-400">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          <div class="bg-indigo-600/30 border border-indigo-500/40 p-1.5 rounded-lg text-indigo-400">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 id="modal-title" class="text-base font-bold tracking-tight">PROJETO - SITE</h3>
-            <p id="modal-subtitle" class="text-xs text-slate-400">O.S. PRISMA: - • SGM: -</p>
+            <h3 id="modal-title" class="text-sm font-bold tracking-tight">PROJETO - SITE</h3>
+            <p id="modal-subtitle" class="text-[11px] text-slate-400">O.S. PRISMA: - • SGM: -</p>
           </div>
         </div>
         <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Modal Body -->
-      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+      <div class="p-4 space-y-3.5 max-h-[80vh] overflow-y-auto">
         
         <!-- Bloco 1: Metadados Fixos da OS -->
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <span class="block text-[10px] font-bold uppercase text-slate-400">DATA CRIAÇÃO / FASE</span>
-            <span id="m-data-criacao" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
+            <span class="block text-[9px] font-bold uppercase text-slate-400">DATA CRIAÇÃO / FASE</span>
+            <span id="m-data-criacao" class="text-[11px] font-bold text-slate-800 mt-0.5 block">-</span>
           </div>
           <div>
-            <span class="block text-[10px] font-bold uppercase text-slate-400">REGIONAL / U.N.</span>
-            <span id="m-regional" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
+            <span class="block text-[9px] font-bold uppercase text-slate-400">REGIONAL / U.N.</span>
+            <span id="m-regional" class="text-[11px] font-bold text-slate-800 mt-0.5 block">-</span>
           </div>
           <div>
-            <span class="block text-[10px] font-bold uppercase text-slate-400">ESTADO OS PRISMA</span>
-            <span id="m-estado-os" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
+            <span class="block text-[9px] font-bold uppercase text-slate-400">ESTADO OS PRISMA</span>
+            <span id="m-estado-os" class="text-[11px] font-bold text-slate-800 mt-0.5 block">-</span>
           </div>
           <div>
-            <span class="block text-[10px] font-bold uppercase text-slate-400">FAT-B</span>
-            <span id="m-valor" class="text-xs font-bold text-indigo-600 mt-0.5 block">R$ ••••••</span>
+            <span class="block text-[9px] font-bold uppercase text-slate-400">FAT-B</span>
+            <span id="m-valor" class="text-[11px] font-bold text-indigo-600 mt-0.5 block">R$ ••••••</span>
           </div>
           <div class="col-span-2 sm:col-span-4 pt-2 border-t border-slate-200/60">
-            <span class="block text-[10px] font-bold uppercase text-slate-400">DESCRIÇÃO DA O.S.</span>
-            <span id="m-descricao" class="text-xs text-slate-700 mt-0.5 block">-</span>
+            <span class="block text-[9px] font-bold uppercase text-slate-400">DESCRIÇÃO DA O.S.</span>
+            <span id="m-descricao" class="text-[11px] text-slate-700 mt-0.5 block">-</span>
           </div>
         </div>
 
         <!-- Bloco 2: Painel de Reprogramação & Escalonamento -->
-        <div class="bg-white rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div class="flex items-center gap-3">
-            <div class="p-2.5 rounded-lg bg-amber-50 text-amber-600 border border-amber-200">
-              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        <div class="bg-white rounded-xl p-3 border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 rounded-lg bg-amber-50 text-amber-600 border border-amber-200">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
             </div>
             <div>
-              <span class="text-xs font-bold text-slate-800 block">Status de Reprogramação & Escalonamento</span>
-              <span class="text-[11px] text-slate-500">Alterar uma Data de Execução já existente soma <strong>+1</strong> e escala o nível.</span>
+              <span class="text-[11px] font-bold text-slate-800 block">Status de Reprogramação & Escalonamento</span>
+              <span class="text-[10px] text-slate-500">Alterar uma Data de Execução já existente soma <strong>+1</strong> e escala o nível.</span>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span id="m-badge-reprog" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-700">0 Reprog.</span>
-            <span id="m-badge-escalonamento" class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Normal</span>
+            <span id="m-badge-reprog" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">0 Reprog.</span>
+            <span id="m-badge-escalonamento" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Normal</span>
           </div>
         </div>
 
         <!-- Bloco 3: Formulário de Edição Direta na Planilha Google -->
-        <form id="editForm" onsubmit="saveToGoogleSheets(event)" class="bg-white rounded-xl p-4 border border-indigo-100 space-y-4">
-          <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <i data-lucide="edit-3" class="w-4 h-4 text-indigo-600"></i>
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">ATUALIZAÇÃO DIRETA NA PLANILHA GOOGLE</h4>
+        <form id="editForm" onsubmit="saveToGoogleSheets(event)" class="bg-white rounded-xl p-3 border border-indigo-100 space-y-3">
+          <div class="flex items-center gap-1.5 pb-1.5 border-b border-slate-100">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">ATUALIZAÇÃO DIRETA NA PLANILHA GOOGLE</h4>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Data Programação & Data Execução -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Data Programação</label>
-                <input type="text" id="edit-data-programacao" placeholder="DD/MM/AAAA" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Data Programação</label>
+                <input type="text" id="edit-data-programacao" placeholder="DD/MM/AAAA" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600">
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Data Execução</label>
-                <input type="text" id="edit-data-execucao" placeholder="DD/MM/AAAA" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Data Execução</label>
+                <input type="text" id="edit-data-execucao" placeholder="DD/MM/AAAA" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600">
               </div>
             </div>
 
-            <!-- Status Execução -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Status Execução</label>
-              <select id="edit-status-execucao" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-indigo-600">
+              <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Status Execução</label>
+              <select id="edit-status-execucao" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:border-indigo-600">
                 <option value="">Selecione...</option>
                 <option value="Em Análise">Em Análise</option>
                 <option value="Em Aprovação">Em Aprovação</option>
@@ -529,46 +523,40 @@
               </select>
             </div>
 
-            <!-- SGM -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">SGM</label>
-              <input type="text" id="edit-sgm" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+              <label class="block text-[10px] font-bold text-slate-700 mb-0.5">SGM</label>
+              <input type="text" id="edit-sgm" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600">
             </div>
 
-            <!-- SC & PC -->
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">SC</label>
-                <input type="text" id="edit-sc" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">SC</label>
+                <input type="text" id="edit-sc" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600">
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">PC</label>
-                <input type="text" id="edit-pc" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600">
+                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">PC</label>
+                <input type="text" id="edit-pc" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600">
               </div>
             </div>
           </div>
 
-          <!-- Observação Reprogramação -->
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Observação Reprogramação</label>
-            <textarea id="edit-obs-reprog" rows="2" placeholder="Motivo da reprogramação (chuva, falta de acesso, material...)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600"></textarea>
+            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Observação Reprogramação</label>
+            <textarea id="edit-obs-reprog" rows="2" placeholder="Motivo da reprogramação (chuva, falta de acesso, material...)" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600"></textarea>
           </div>
 
-          <!-- Observação Geral -->
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Observação Geral</label>
-            <textarea id="edit-obs-geral" rows="2" placeholder="Anotações gerais sobre o andamento do projeto..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-600"></textarea>
+            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Observação Geral</label>
+            <textarea id="edit-obs-geral" rows="2" placeholder="Anotações gerais sobre o andamento do projeto..." class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-600"></textarea>
           </div>
 
-          <!-- Feedback de Salvamento -->
-          <div id="save-feedback" class="hidden text-xs font-semibold p-3 rounded-lg"></div>
+          <div id="save-feedback" class="hidden text-[11px] font-semibold p-2.5 rounded-lg"></div>
 
-          <!-- Footer Botões -->
-          <div class="flex justify-end items-center gap-3 pt-3 border-t border-slate-100">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          <div class="flex justify-end items-center gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
               Fechar
             </button>
-            <button type="submit" id="btn-save" class="flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-bold bg-[#6b00b6] hover:bg-[#550091] text-white shadow-sm transition cursor-pointer">
+            <button type="submit" id="btn-save" class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-[#6b00b6] hover:bg-[#550091] text-white shadow-sm transition cursor-pointer">
               <i data-lucide="save" class="w-3.5 h-3.5"></i> Salvar na Planilha Google
             </button>
           </div>
@@ -579,17 +567,9 @@
   </div>
 
   <script>
-    // =========================================================================
-    // REGISTRA PLUGIN DE RÓTULOS DE DADOS (CHARTJS-PLUGIN-DATALABELS)
-    // =========================================================================
     Chart.register(ChartDataLabels);
 
-    // =========================================================================
-    // CONFIGURAÇÕES DE CONEXÃO
-    // =========================================================================
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZpB-IFO9NGB82VC7-Uql8LQxrgP8P5tM0AmICD10xVw98-PYxBCs5ud79XX-lQR9o-52dELFjsHIf/pub?gid=0&single=true&output=csv";
-    
-    // COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT (/exec):
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0SORBirSkxkNs1XN0g_-A1i5FYIXyDTFuwdhCv8wCfk_KSGCf66oREW3Wv1SzDr7Sng/exec";
 
     let rawData = [];
@@ -598,15 +578,8 @@
     let charts = {};
     let currentValorTotal = 0;
 
-    // Estado da ordenação da tabela
-    let sortState = {
-      column: null,
-      direction: 'asc'
-    };
+    let sortState = { column: null, direction: 'asc' };
 
-    // =========================================================================
-    // CONTROLE DO DROPDOWN MÚLTIPLA ESCOLHA DE PROGRAMAÇÃO
-    // =========================================================================
     function toggleProgDropdown() {
       const menu = document.getElementById("prog-dropdown-menu");
       if (menu) menu.classList.toggle("hidden");
@@ -666,9 +639,6 @@
       return "Futura";
     }
 
-    // =========================================================================
-    // CONTROLE DE VISIBILIDADE DE VALORES (OCULTO POR PADRÃO)
-    // =========================================================================
     function isValuesVisible() {
       const cb = document.getElementById("toggle-valores");
       return cb ? cb.checked : false;
@@ -686,9 +656,6 @@
       }
     }
 
-    // =========================================================================
-    // CARREGAMENTO E PARSE DO CSV (COM NORMALIZAÇÃO DA COLUNA SITE)
-    // =========================================================================
     function loadData(forceBust = false) {
       const url = forceBust ? `${CSV_URL}&t=${Date.now()}` : CSV_URL;
       const syncEl = document.getElementById("last-sync");
@@ -696,7 +663,7 @@
       
       syncEl.innerText = "...";
       if (btnSync) {
-        btnSync.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i> Sincronizando...`;
+        btnSync.innerHTML = `<i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i> Sincronizando...`;
         lucide.createIcons();
       }
 
@@ -712,7 +679,6 @@
               const cleanVal = (row[k] || "").toString().replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
               clean[cleanKey] = cleanVal;
 
-              // Garante mapeamento resiliente da coluna Site (independente de maiúsculas/espaços)
               if (cleanKey.toLowerCase() === "site" && cleanVal) {
                 clean["Site"] = cleanVal;
               }
@@ -730,7 +696,7 @@
           syncEl.innerText = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           
           if (btnSync) {
-            btnSync.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar`;
+            btnSync.innerHTML = `<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar`;
             lucide.createIcons();
           }
         },
@@ -738,16 +704,13 @@
           console.error("Erro ao carregar CSV:", err);
           syncEl.innerText = "ERRO";
           if (btnSync) {
-            btnSync.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar`;
+            btnSync.innerHTML = `<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar`;
             lucide.createIcons();
           }
         }
       });
     }
 
-    // =========================================================================
-    // EXPORTAR EXCEL EXECUTIVO (.XLSX)
-    // =========================================================================
     async function exportDashboardExcel() {
       if (!filteredData || filteredData.length === 0) {
         alert("Não há dados filtrados para exportar.");
@@ -757,7 +720,7 @@
       const btnExport = document.getElementById("btn-export");
       const originalHTML = btnExport.innerHTML;
       btnExport.disabled = true;
-      btnExport.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Gerando Excel...`;
+      btnExport.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Gerando Excel...`;
       lucide.createIcons();
 
       try {
@@ -770,24 +733,11 @@
         });
 
         wsDash.columns = [
-          { width: 3 },  // A
-          { width: 22 }, // B
-          { width: 15 }, // C
-          { width: 15 }, // D
-          { width: 15 }, // E
-          { width: 15 }, // F
-          { width: 16 }, // G
-          { width: 3 },  // H
-          { width: 22 }, // I
-          { width: 15 }, // J
-          { width: 15 }, // K
-          { width: 15 }, // L
-          { width: 15 }, // M
-          { width: 16 }, // N
-          { width: 3 }   // O
+          { width: 3 }, { width: 22 }, { width: 15 }, { width: 15 }, { width: 15 },
+          { width: 15 }, { width: 16 }, { width: 3 }, { width: 22 }, { width: 15 },
+          { width: 15 }, { width: 15 }, { width: 15 }, { width: 16 }, { width: 3 }
         ];
 
-        // --- CABEÇALHO INSTITUCIONAL ---
         wsDash.mergeCells("B2:N2");
         const titleCell = wsDash.getCell("B2");
         titleCell.value = "CONTROLE DE PROJETOS ESPECIAIS • GESTÃO & EXECUÇÃO — TEL SPI";
@@ -811,7 +761,6 @@
         subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
         wsDash.getRow(3).height = 20;
 
-        // --- CARDS DE KPIs ---
         const total = filteredData.length;
         const reprog = document.getElementById("kpi-reprog").innerText;
         const andamento = document.getElementById("kpi-andamento").innerText;
@@ -834,7 +783,6 @@
         kpiCards.forEach(card => {
           wsDash.mergeCells(`${card.colStart}5:${card.colEnd}5`);
           wsDash.mergeCells(`${card.colStart}6:${card.colEnd}6`);
-
           const lbl = wsDash.getCell(`${card.colStart}5`);
           lbl.value = card.label;
           lbl.font = { name: "Calibri", size: 9, bold: true, color: { argb: "FF475569" } };
@@ -874,7 +822,6 @@
           return tempCanvas.toDataURL("image/png");
         }
 
-        // Linha 8: Evolutivo Diarizado • Execução, Produção & Meta (B8:N21)
         wsDash.mergeCells("B8:N8");
         wsDash.getCell("B8").value = "GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO & META";
         styleSectionHeader(wsDash.getCell("B8"));
@@ -886,7 +833,6 @@
           wsDash.addImage(imgTimeId, { tl: { col: 1, row: 8 }, br: { col: 14, row: 21 } });
         }
 
-        // Linha 23: Status de Execução & Reprogramações por Área
         wsDash.mergeCells("B23:G23");
         wsDash.getCell("B23").value = "STATUS DE EXECUÇÃO (%)";
         styleSectionHeader(wsDash.getCell("B23"));
@@ -908,7 +854,6 @@
           wsDash.addImage(imgRepId, { tl: { col: 8, row: 23 }, br: { col: 14, row: 36 } });
         }
 
-        // --- TABELAS CONSOLIDADAS ---
         wsDash.mergeCells("B38:G38");
         wsDash.getCell("B38").value = "RESUMO OPERACIONAL POR REGIONAL";
         styleSectionHeader(wsDash.getCell("B38"));
@@ -997,9 +942,6 @@
             });
           });
 
-        // ---------------------------------------------------------------------
-        // ABA 2: BASE ANALÍTICA
-        // ---------------------------------------------------------------------
         const wsBase = workbook.addWorksheet("Base Analitica", {
           views: [{ state: "frozen", ySplit: 1 }]
         });
@@ -1022,9 +964,7 @@
           cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B1324" } };
           cell.alignment = { vertical: "middle", horizontal: "center" };
-          cell.border = {
-            bottom: { style: "medium", color: { argb: "FF0EA5E9" } }
-          };
+          cell.border = { bottom: { style: "medium", color: { argb: "FF0EA5E9" } } };
         });
 
         wsBase.autoFilter = {
@@ -1109,9 +1049,6 @@
       cell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
     }
 
-    // =========================================================================
-    // FILTROS
-    // =========================================================================
     function populateFilterOptions() {
       const projetos = [...new Set(rawData.map(r => r["Projeto"]).filter(Boolean))].sort();
       const fases = [...new Set(rawData.map(r => r["FASE"]).filter(Boolean))]
@@ -1196,9 +1133,6 @@
       applyFilters();
     }
 
-    // =========================================================================
-    // ORDENAÇÃO DAS COLUNAS DA TABELA
-    // =========================================================================
     function parseBrazilianDate(dateStr) {
       if (!dateStr) return null;
       const [datePart, timePart] = dateStr.trim().split(" ");
@@ -1237,10 +1171,10 @@
         if (!el) return;
         if (sortState.column === c) {
           el.innerText = sortState.direction === 'asc' ? '▲' : '▼';
-          el.className = "text-sky-400 text-[10px]";
+          el.className = "text-sky-400 text-[9px]";
         } else {
           el.innerText = '⇅';
-          el.className = "text-slate-400 text-[10px]";
+          el.className = "text-slate-400 text-[9px]";
         }
       });
     }
@@ -1296,9 +1230,6 @@
       });
     }
 
-    // =========================================================================
-    // REGRAS DE NEGÓCIO (ESCALONAMENTO & FORMATAÇÃO DE MOEDA R$ 000.000,00)
-    // =========================================================================
     function getEscalonamentoLabel(row) {
       const count = parseInt(row["Reprogramação"]) || 0;
       if (row["Escalonamento"]) return row["Escalonamento"];
@@ -1325,9 +1256,6 @@
       });
     }
 
-    // =========================================================================
-    // ATUALIZAÇÃO DOS KPIS (TOTALIZADORES)
-    // =========================================================================
     function updateKPIs() {
       const total = filteredData.length;
       let reprog = 0;
@@ -1365,9 +1293,6 @@
       document.getElementById("kpi-valor").innerText = formatDisplayBRL(valorTotal);
     }
 
-    // =========================================================================
-    // PAINEL PROGRESSO POR REGIONAL / CN (GRADIENTE VERDE & DESTAQUES EM AZUL)
-    // =========================================================================
     function renderCNProgressPanel() {
       const container = document.getElementById("cn-progress-list");
       const badgeEl = document.getElementById("cn-total-badge");
@@ -1391,17 +1316,11 @@
         if (qty > 1) hasUnits = true;
 
         if (!cnMap[reg]) {
-          cnMap[reg] = {
-            totalUnits: 0,
-            doneUnits: 0
-          };
+          cnMap[reg] = { totalUnits: 0, doneUnits: 0 };
         }
 
         cnMap[reg].totalUnits += qty;
-
-        if (st.includes("conclu")) {
-          cnMap[reg].doneUnits += qty;
-        }
+        if (st.includes("conclu")) cnMap[reg].doneUnits += qty;
       });
 
       const entries = Object.entries(cnMap).sort((a, b) =>
@@ -1413,7 +1332,7 @@
       }
 
       if (entries.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-10">Nenhum dado ativo para exibir.</div>`;
+        container.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-6">Nenhum dado ativo para exibir.</div>`;
         return;
       }
 
@@ -1425,15 +1344,15 @@
 
         return `
           <div>
-            <div class="flex items-baseline justify-between mb-1.5">
-              <span class="text-xs font-extrabold text-slate-800">${reg}</span>
-              <div class="text-xs">
+            <div class="flex items-baseline justify-between mb-1 leading-none">
+              <span class="text-[11px] font-extrabold text-slate-800">${reg}</span>
+              <div class="text-[10px]">
                 <strong class="font-extrabold text-slate-800">${info.doneUnits}</strong><span class="text-slate-400">/${info.totalUnits} ${unitLabel}</span>
                 <span class="text-slate-300 mx-1">•</span>
                 <span class="font-extrabold text-blue-600">${pctFmt}</span>
               </div>
             </div>
-            <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+            <div class="w-full h-1.5 bg-emerald-100 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-500" style="width: ${Math.min(pct, 100)}%"></div>
             </div>
           </div>
@@ -1441,16 +1360,11 @@
       }).join("");
     }
 
-    // =========================================================================
-    // GRÁFICOS ATUALIZADOS
-    // =========================================================================
     function updateCharts() {
       const totalFiltered = filteredData.length;
 
-      // 1. PAINEL PROGRESSO POR REGIONAL / CN
       renderCNProgressPanel();
 
-      // 2. GRÁFICO STATUS DE EXECUÇÃO
       const statMap = {};
       filteredData.forEach(r => {
         const st = r["Status Execução"] || "Não Definido";
@@ -1473,12 +1387,12 @@
         datasets: [{ data: statVals, backgroundColor: statColors, borderWidth: 2, borderColor: "#ffffff" }]
       }, {
         cutout: "58%",
-        layout: { padding: { top: 10, bottom: 10, left: 16, right: 16 } },
+        layout: { padding: { top: 4, bottom: 4, left: 10, right: 10 } },
         plugins: {
-          legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10.5, weight: "600" }, padding: 12 } },
+          legend: { position: "bottom", labels: { boxWidth: 8, font: { size: 9.5, weight: "600" }, padding: 8 } },
           datalabels: {
             color: "#ffffff",
-            font: { weight: "800", size: 11 },
+            font: { weight: "800", size: 10 },
             textStrokeColor: "rgba(15, 23, 42, 0.35)",
             textStrokeWidth: 2,
             formatter: (val) => {
@@ -1490,7 +1404,6 @@
         }
       });
 
-      // 3. REPROGRAMAÇÕES POR ÁREA
       const reprogAreaMap = {};
       let totalReprogCount = 0;
 
@@ -1510,12 +1423,12 @@
         datasets: [{
           data: reprogSorted.length ? reprogSorted.map(i => i[1]) : [0],
           backgroundColor: reprogSorted.map((_, i) => i === 0 ? "#e11d48" : "#f43f5e"),
-          borderRadius: 6,
-          barPercentage: 0.68
+          borderRadius: 5,
+          barPercentage: 0.7
         }]
       }, {
         indexAxis: "y",
-        layout: { padding: { right: 38 } },
+        layout: { padding: { right: 32 } },
         plugins: {
           legend: { display: false },
           datalabels: {
@@ -1523,17 +1436,17 @@
               qtd: {
                 anchor: "end",
                 align: "right",
-                offset: 5,
+                offset: 4,
                 color: "#be123c",
-                font: { weight: "800", size: 11 },
+                font: { weight: "800", size: 10 },
                 formatter: (val) => val > 0 ? val : "0"
               },
               pct: {
                 anchor: "start",
                 align: "right",
-                offset: 6,
+                offset: 5,
                 color: "#ffffff",
-                font: { weight: "700", size: 9.5 },
+                font: { weight: "700", size: 8.5 },
                 formatter: (val) => {
                   if (!totalReprogCount || val === 0) return "";
                   const p = ((val / totalReprogCount) * 100).toFixed(1);
@@ -1545,11 +1458,10 @@
         },
         scales: {
           x: { beginAtZero: true, display: false },
-          y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: "600" }, color: "#334155" } }
+          y: { grid: { display: false }, ticks: { font: { size: 9.5, weight: "600" }, color: "#334155" } }
         }
       });
 
-      // 4. GRÁFICO EVOLUTIVO DIARIZADO • EXECUÇÃO, PRODUÇÃO & META (EIXO ÚNICO)
       const execDiaMap = {};
       const progAndDiaMap = {};
       const cancDiaMap = {};
@@ -1576,9 +1488,7 @@
         const deNorm = normalizeDate(r["Data Execução"]);
         const dcNorm = normalizeDate(r["Data Criação"]);
 
-        if (!st.includes("cancelad")) {
-          totalAlvoMeta += 1;
-        }
+        if (!st.includes("cancelad")) totalAlvoMeta += 1;
 
         if (st.includes("conclu")) {
           const dt = deNorm || dpNorm || dcNorm;
@@ -1639,12 +1549,12 @@
             data: realizadoAcumulado,
             borderColor: "#1d4ed8",
             backgroundColor: "rgba(37, 99, 235, 0.12)",
-            borderWidth: 2.5,
+            borderWidth: 2,
             tension: 0.25,
-            pointRadius: 3.5,
+            pointRadius: 3,
             pointBackgroundColor: "#1d4ed8",
             pointBorderColor: "#1d4ed8",
-            pointHoverRadius: 5,
+            pointHoverRadius: 4.5,
             fill: true,
             yAxisID: "y",
             order: 1,
@@ -1652,9 +1562,9 @@
               display: true,
               anchor: "end",
               align: "top",
-              offset: 4,
+              offset: 3,
               color: "#1e3a8a",
-              font: { weight: "800", size: 10 },
+              font: { weight: "800", size: 9 },
               formatter: (val) => val
             }
           },
@@ -1664,17 +1574,15 @@
             data: metaLinearAcumulada,
             borderColor: "#d97706",
             backgroundColor: "rgba(217, 119, 6, 0.08)",
-            borderWidth: 1.8,
+            borderWidth: 1.5,
             borderDash: [4, 4],
             tension: 0,
             pointRadius: 0,
-            pointHoverRadius: 4,
+            pointHoverRadius: 3.5,
             fill: false,
             yAxisID: "y",
             order: 2,
-            datalabels: {
-              display: false
-            }
+            datalabels: { display: false }
           },
           {
             type: "bar",
@@ -1682,10 +1590,10 @@
             data: execDiaVals,
             backgroundColor: "#10b981",
             hoverBackgroundColor: "#059669",
-            borderRadius: { topLeft: 4, topRight: 4 },
+            borderRadius: { topLeft: 3, topRight: 3 },
             barPercentage: 0.75,
             categoryPercentage: 0.55,
-            maxBarThickness: 28,
+            maxBarThickness: 24,
             yAxisID: "y",
             order: 3,
             datalabels: {
@@ -1694,7 +1602,7 @@
               align: "top",
               offset: 2,
               color: "#059669",
-              font: { weight: "800", size: 9.5 },
+              font: { weight: "800", size: 8.5 },
               formatter: (val) => val > 0 ? val : ""
             }
           },
@@ -1704,10 +1612,10 @@
             data: progAndDiaVals,
             backgroundColor: "#06b6d4",
             hoverBackgroundColor: "#0891b2",
-            borderRadius: { topLeft: 4, topRight: 4 },
+            borderRadius: { topLeft: 3, topRight: 3 },
             barPercentage: 0.75,
             categoryPercentage: 0.55,
-            maxBarThickness: 28,
+            maxBarThickness: 24,
             yAxisID: "y",
             order: 4,
             datalabels: {
@@ -1716,7 +1624,7 @@
               align: "top",
               offset: 2,
               color: "#0891b2",
-              font: { weight: "800", size: 9.5 },
+              font: { weight: "800", size: 8.5 },
               formatter: (val) => val > 0 ? val : ""
             }
           },
@@ -1726,10 +1634,10 @@
             data: cancDiaVals,
             backgroundColor: "#f43f5e",
             hoverBackgroundColor: "#e11d48",
-            borderRadius: { topLeft: 4, topRight: 4 },
+            borderRadius: { topLeft: 3, topRight: 3 },
             barPercentage: 0.75,
             categoryPercentage: 0.55,
-            maxBarThickness: 28,
+            maxBarThickness: 24,
             yAxisID: "y",
             order: 5,
             datalabels: {
@@ -1738,25 +1646,25 @@
               align: "top",
               offset: 2,
               color: "#e11d48",
-              font: { weight: "800", size: 9.5 },
+              font: { weight: "800", size: 8.5 },
               formatter: (val) => val > 0 ? val : ""
             }
           }
         ]
       }, {
         interaction: { mode: "index", intersect: false },
-        layout: { padding: { top: 8, right: 12, left: 4 } },
+        layout: { padding: { top: 4, right: 8, left: 0 } },
         plugins: {
           legend: {
             position: "top",
             align: "center",
             labels: {
               usePointStyle: false,
-              boxWidth: 12,
-              boxHeight: 10,
-              font: { size: 10.5, weight: "600" },
+              boxWidth: 10,
+              boxHeight: 8,
+              font: { size: 9.5, weight: "600" },
               color: "#334155",
-              padding: 14
+              padding: 8
             }
           },
           tooltip: {
@@ -1770,7 +1678,7 @@
             grid: { display: false },
             border: { color: "#e2e8f0" },
             ticks: {
-              font: { size: 9.5, weight: "600" },
+              font: { size: 9, weight: "600" },
               color: "#475569",
               maxRotation: 0,
               autoSkip: true,
@@ -1787,10 +1695,10 @@
               display: true,
               text: "Quantidade (OS)",
               color: "#2563eb",
-              font: { size: 10, weight: "700" }
+              font: { size: 9, weight: "700" }
             },
             border: { display: false },
-            ticks: { color: "#2563eb", font: { size: 9.5, weight: "700" }, precision: 0 },
+            ticks: { color: "#2563eb", font: { size: 9, weight: "700" }, precision: 0 },
             grid: { color: "#f1f5f9" }
           }
         }
@@ -1807,15 +1715,12 @@
       });
     }
 
-    // =========================================================================
-    // TABELA DETALHADA COM BOTÃO ROXO "⚡ Ação"
-    // =========================================================================
     function renderTable() {
       const tbody = document.getElementById("table-body");
       document.getElementById("table-count").innerText = `Exibindo ${filteredData.length} registros`;
 
       if (filteredData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Nenhum registro encontrado com os filtros atuais.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Nenhum registro encontrado com os filtros atuais.</td></tr>`;
         return;
       }
 
@@ -1825,51 +1730,51 @@
         const repCount = parseInt(row["Reprogramação"]) || 0;
         const escBadge = getEscalonamentoBadge(escLabel, repCount);
         const faseBadge = row["FASE"]
-          ? `<span class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-200">${row["FASE"]}</span>`
+          ? `<span class="inline-block text-[9px] font-bold bg-indigo-50 text-indigo-700 px-1 py-0.2 rounded border border-indigo-200">${row["FASE"]}</span>`
           : "";
         const siteVal = row["Site"] || "-";
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3.5 px-4">
-              <div class="flex flex-wrap items-center gap-1.5">
+            <td class="py-2 px-3">
+              <div class="flex flex-wrap items-center gap-1">
                 <span class="font-bold text-slate-800">${row["Projeto"]}</span>
                 ${faseBadge}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${row["Data Criação"] || "Sem data criação"}</div>
+              <div class="text-[10px] text-slate-400 leading-tight">${row["Data Criação"] || "Sem data criação"}</div>
             </td>
-            <td class="py-3.5 px-4 font-semibold text-slate-700">
+            <td class="py-2 px-3 font-semibold text-slate-700">
               ${row["Regional"] || "-"}
             </td>
-            <td class="py-3.5 px-4">
+            <td class="py-2 px-3">
               <div class="font-bold text-slate-800">${siteVal}</div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                ${row["Número OS"] ? `<span class="text-[10px] font-semibold bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded border border-sky-200">OS: ${row["Número OS"]}</span>` : ""}
-                ${row["SGM"] ? `<span class="text-[10px] font-medium text-slate-500">SGM: ${row["SGM"]}</span>` : ""}
+              <div class="flex items-center gap-1 mt-0.5">
+                ${row["Número OS"] ? `<span class="text-[9px] font-semibold bg-sky-50 text-sky-700 px-1 py-0.2 rounded border border-sky-200">OS: ${row["Número OS"]}</span>` : ""}
+                ${row["SGM"] ? `<span class="text-[9px] font-medium text-slate-500">SGM: ${row["SGM"]}</span>` : ""}
               </div>
             </td>
-            <td class="py-3.5 px-4">
+            <td class="py-2 px-3">
               <div class="font-semibold ${row["Data Execução"] ? "text-slate-800" : "text-slate-400 italic"}">
                 ${row["Data Execução"] || "Não executada"}
               </div>
-              ${row["Data Programação"] ? `<div class="text-[10px] text-indigo-600 font-medium mt-0.5">Prog: ${row["Data Programação"]}</div>` : ""}
+              ${row["Data Programação"] ? `<div class="text-[9px] text-indigo-600 font-medium">Prog: ${row["Data Programação"]}</div>` : ""}
             </td>
-            <td class="py-3.5 px-4">
+            <td class="py-2 px-3">
               ${statusBadge}
-              <div class="text-[10px] text-slate-400 mt-1 truncate max-w-[160px]" title="${row["Denominação Estado OS"] || ""}">
+              <div class="text-[9px] text-slate-400 mt-0.5 truncate max-w-[150px]" title="${row["Denominação Estado OS"] || ""}">
                 ${row["Denominação Estado OS"] || ""}
               </div>
             </td>
-            <td class="py-3.5 px-4">
-              <div class="text-[11px] text-slate-700"><span class="text-slate-400">SC:</span> <strong>${row["SC"] || "-"}</strong></div>
-              <div class="text-[11px] text-slate-700"><span class="text-slate-400">PC:</span> <strong>${row["PC"] || "-"}</strong></div>
+            <td class="py-2 px-3">
+              <div class="text-[10px] text-slate-700"><span class="text-slate-400">SC:</span> <strong>${row["SC"] || "-"}</strong></div>
+              <div class="text-[10px] text-slate-700"><span class="text-slate-400">PC:</span> <strong>${row["PC"] || "-"}</strong></div>
             </td>
-            <td class="py-3.5 px-4">
+            <td class="py-2 px-3">
               ${escBadge}
             </td>
-            <td class="py-3.5 px-4 text-center no-print">
-              <button onclick="openModal(${row._id})" class="inline-flex items-center gap-1.5 bg-[#6b00b6] hover:bg-[#52008c] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition cursor-pointer">
-                <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i> Ação
+            <td class="py-2 px-3 text-center no-print">
+              <button onclick="openModal(${row._id})" class="inline-flex items-center gap-1 bg-[#6b00b6] hover:bg-[#52008c] text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs transition cursor-pointer">
+                <i data-lucide="zap" class="w-3 h-3 fill-current"></i> Ação
               </button>
             </td>
           </tr>
@@ -1881,29 +1786,26 @@
 
     function getStatusBadge(status) {
       const s = (status || "").toLowerCase();
-      if (s.includes("conclu")) return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${status}</span>`;
-      if (s.includes("andamento") || s.includes("programad")) return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏱ ${status}</span>`;
-      if (s.includes("aprova")) return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">● ${status}</span>`;
-      if (s.includes("cancelad")) return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">✕ ${status}</span>`;
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${status || "Pendente"}</span>`;
+      if (s.includes("conclu")) return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${status}</span>`;
+      if (s.includes("andamento") || s.includes("programad")) return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏱ ${status}</span>`;
+      if (s.includes("aprova")) return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">● ${status}</span>`;
+      if (s.includes("cancelad")) return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">✕ ${status}</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${status || "Pendente"}</span>`;
     }
 
     function getEscalonamentoBadge(esc, count) {
       if (esc === "Gerente Divisão") {
-        return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">🚨 Gerente Divisão (${count}x)</span>`;
+        return `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">🚨 Gerente Divisão (${count}x)</span>`;
       }
       if (esc === "Gerente") {
-        return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-700 border border-orange-200">⚠ Gerente (${count}x)</span>`;
+        return `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200">⚠ Gerente (${count}x)</span>`;
       }
       if (esc === "Coordenador") {
-        return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">▲ Coordenador (${count}x)</span>`;
+        return `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">▲ Coordenador (${count}x)</span>`;
       }
-      return `<span class="text-[11px] text-slate-400">Normal (0x)</span>`;
+      return `<span class="text-[10px] text-slate-400">Normal (0x)</span>`;
     }
 
-    // =========================================================================
-    // MODAL DE VISUALIZAÇÃO E SALVAMENTO NO GOOGLE SHEETS
-    // =========================================================================
     function openModal(id) {
       const item = rawData.find(r => r._id === id);
       if (!item) return;
@@ -1924,7 +1826,6 @@
       document.getElementById("m-badge-reprog").innerText = `${repCount} Reprogramação(ões)`;
       document.getElementById("m-badge-escalonamento").innerText = `Nível: ${escLabel}`;
 
-      // Preenche campos editáveis
       document.getElementById("edit-data-programacao").value = item["Data Programação"] || "";
       document.getElementById("edit-data-execucao").value = item["Data Execução"] || "";
       document.getElementById("edit-status-execucao").value = item["Status Execução"] || "";
@@ -1958,7 +1859,7 @@
       const btn = document.getElementById("btn-save");
 
       if (APPS_SCRIPT_URL === "COLE_SUA_URL_DO_APPS_SCRIPT_AQUI") {
-        fb.className = "text-xs font-semibold p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 block";
+        fb.className = "text-[11px] font-semibold p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 block";
         fb.innerText = "⚠️ Configure a URL do Google Apps Script na variável APPS_SCRIPT_URL dentro do código HTML antes de salvar.";
         return;
       }
@@ -2007,7 +1908,7 @@
           document.getElementById("m-badge-reprog").innerText = `${result.reprogramacao} Reprogramação(ões)`;
           document.getElementById("m-badge-escalonamento").innerText = `Nível: ${result.escalonamento || "Normal"}`;
 
-          fb.className = "text-xs font-semibold p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 block";
+          fb.className = "text-[11px] font-semibold p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 block";
           fb.innerText = `✓ Salvo com sucesso na Planilha Google! Reprogramações: ${result.reprogramacao} | Escalonamento: ${result.escalonamento || "Normal"}.`;
           
           applyFilters();
@@ -2015,7 +1916,7 @@
           throw new Error(result.message || "Erro desconhecido");
         }
       } catch (err) {
-        fb.className = "text-xs font-semibold p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 block";
+        fb.className = "text-[11px] font-semibold p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 block";
         fb.innerText = `Erro ao salvar: ${err.message}`;
       } finally {
         btn.disabled = false;
@@ -2024,7 +1925,6 @@
       }
     }
 
-    // Inicializa
     window.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       loadData();
