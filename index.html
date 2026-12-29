@@ -284,11 +284,11 @@
     </div>
   </div>
 
-  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: EVOLUTIVO (2/3) + PROGRESSO REGIONAL (1/3) -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 mb-2.5 items-stretch">
+  <!-- 3. LINHA SUPERIOR DE GRÁFICOS: EVOLUTIVO (7/12) + PROGRESSO REGIONAL (5/12) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-2.5 items-stretch">
     
-    <!-- Gráfico Evolutivo Diarizado (2/3) -->
-    <div class="lg:col-span-2 bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col justify-between">
+    <!-- Gráfico Evolutivo Diarizado (7/12) -->
+    <div class="lg:col-span-7 bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col justify-between">
       <div class="flex items-start gap-2 mb-1.5">
         <span class="w-2 h-2 rounded-full bg-blue-600 mt-1 shrink-0"></span>
         <div>
@@ -305,9 +305,9 @@
       </div>
     </div>
 
-    <!-- Painel Progresso por Regional / CN -->
-    <div class="bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col">
-      <div class="flex items-center justify-between mb-2">
+    <!-- Painel Progresso por Regional / CN (5/12) -->
+    <div class="lg:col-span-5 bg-white rounded-lg p-3 border border-slate-200/80 card-shadow flex flex-col">
+      <div class="flex items-center justify-between mb-1.5">
         <div>
           <h2 class="text-xs font-extrabold text-slate-800 leading-tight">Progresso por Regional / CN</h2>
           <p class="text-[10px] text-slate-400">Avanço de execução e acompanhamento de prazos</p>
@@ -316,7 +316,21 @@
           0 regionais
         </span>
       </div>
-      <div id="cn-progress-list" class="space-y-2 flex-1 flex flex-col justify-between">
+
+      <!-- Legenda compacta -->
+      <div class="flex flex-wrap items-center gap-3 mb-2.5 text-[10px] font-medium text-slate-600">
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Concluída
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Em andamento
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-slate-200"></span> Pendente/Prog.
+        </span>
+      </div>
+
+      <div id="cn-progress-list" class="space-y-2.5 flex-1 flex flex-col justify-between">
         <!-- Preenchido dinamicamente via JS -->
       </div>
     </div>
@@ -1316,11 +1330,15 @@
         if (qty > 1) hasUnits = true;
 
         if (!cnMap[reg]) {
-          cnMap[reg] = { totalUnits: 0, doneUnits: 0 };
+          cnMap[reg] = { totalUnits: 0, doneUnits: 0, inProgressUnits: 0 };
         }
 
         cnMap[reg].totalUnits += qty;
-        if (st.includes("conclu")) cnMap[reg].doneUnits += qty;
+        if (st.includes("conclu")) {
+          cnMap[reg].doneUnits += qty;
+        } else if (st.includes("andamento")) {
+          cnMap[reg].inProgressUnits += qty;
+        }
       });
 
       const entries = Object.entries(cnMap).sort((a, b) =>
@@ -1339,8 +1357,11 @@
       const unitLabel = hasUnits ? "bancos" : "demandas";
 
       container.innerHTML = entries.map(([reg, info]) => {
-        const pct = info.totalUnits > 0 ? ((info.doneUnits / info.totalUnits) * 100) : 0;
-        const pctFmt = pct.toFixed(1).replace(".", ",") + "%";
+        const donePct = info.totalUnits > 0 ? (info.doneUnits / info.totalUnits) * 100 : 0;
+        const progPct = info.totalUnits > 0 ? (info.inProgressUnits / info.totalUnits) * 100 : 0;
+        const safeDonePct = Math.min(donePct, 100);
+        const safeProgPct = Math.min(progPct, 100 - safeDonePct);
+        const pctFmt = donePct.toFixed(1).replace(".", ",") + "%";
 
         return `
           <div>
@@ -1352,8 +1373,25 @@
                 <span class="font-extrabold text-blue-600">${pctFmt}</span>
               </div>
             </div>
-            <div class="w-full h-1.5 bg-emerald-100 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-500" style="width: ${Math.min(pct, 100)}%"></div>
+            <div class="w-full h-4 bg-slate-200/80 rounded-full overflow-hidden flex">
+              ${info.doneUnits > 0 ? `
+                <div
+                  class="h-full bg-gradient-to-r from-emerald-600 to-emerald-500 flex items-center justify-center text-[9px] font-extrabold text-white leading-none transition-all duration-500"
+                  style="width: ${safeDonePct}%"
+                  title="Concluída: ${info.doneUnits}"
+                >
+                  ${safeDonePct >= 7 ? info.doneUnits : ""}
+                </div>
+              ` : ""}
+              ${info.inProgressUnits > 0 ? `
+                <div
+                  class="h-full bg-amber-400 flex items-center justify-center text-[9px] font-extrabold text-white leading-none transition-all duration-500"
+                  style="width: ${safeProgPct}%"
+                  title="Em andamento: ${info.inProgressUnits}"
+                >
+                  ${safeProgPct >= 5 ? info.inProgressUnits : ""}
+                </div>
+              ` : ""}
             </div>
           </div>
         `;
